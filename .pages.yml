@@ -1,0 +1,135 @@
+# Pages CMS 後台設定：決定後台看得到哪些欄位
+media:
+  input: screenshots
+  output: /screenshots
+  extensions: [png, jpg, jpeg, webp]
+  rename: safe
+
+components:
+  shot:
+    type: object
+    fields:
+      - { name: file, label: 截圖, type: image, required: true }
+      - { name: alt, label: 圖片說明, type: string, description: 給看不到圖的人和搜尋引擎用，畫面上不會顯示 }
+
+content:
+  - name: home
+    label: 首頁
+    type: file
+    path: content/home.json
+    fields:
+      - name: hero
+        label: 1 最上面的畫面
+        type: object
+        fields:
+          - { name: title, label: 大標題（一格一行）, type: string, list: true }
+          - { name: line, label: 標題下的句子, type: string }
+          - { name: front, label: 前面的手機, component: shot }
+          - { name: back, label: 後面的手機, component: shot }
+      - name: intro
+        label: 2 App 介紹與特色
+        type: object
+        fields:
+          - { name: about, label: 介紹（一格一行）, type: string, list: true }
+          - { name: facts, label: 五個特色, type: string, list: true }
+          - { name: privacy, label: 隱私說明, type: string }
+      - name: moment
+        label: 3 想專心、或放鬆
+        type: object
+        fields:
+          - { name: title, label: 標題, type: string }
+          - name: pair
+            label: 兩個圓
+            type: object
+            list: true
+            fields:
+              - { name: who, label: 大字, type: string }
+              - { name: does, label: 小字, type: string }
+          - name: groups
+            label: 兩組句子
+            type: object
+            list: true
+            fields:
+              - { name: lines, label: 句子（一格一行）, type: string, list: true }
+      - name: start
+        label: 4 怎麼開始
+        type: object
+        fields:
+          - { name: title, label: 標題, type: string }
+          - name: steps
+            label: 三個步驟
+            type: object
+            list: true
+            fields:
+              - { name: name, label: 步驟名稱, type: string }
+              - { name: text, label: 說明, type: string }
+          - { name: front, label: 前面的手機, component: shot }
+          - { name: back, label: 後面的手機, component: shot }
+          - { name: close, label: 深色橫幅的句子（一格一行）, type: string, list: true }
+      - name: which
+        label: 5 從哪一種呼吸開始
+        type: object
+        fields:
+          - { name: title, label: 標題, type: string }
+          - { name: lead, label: 標題下的句子, type: string }
+          - { name: hint, label: 白色卡片的第一行, type: string }
+          - name: groups
+            label: 兩個分類
+            type: object
+            list: true
+            fields:
+              - { name: name, label: 分類名稱, type: string }
+              - { name: text, label: 說明, type: string }
+          - { name: front, label: 前面的手機, component: shot }
+          - { name: back, label: 後面的手機, component: shot }
+          - name: items
+            label: 呼吸曲線旁的三段文字
+            type: object
+            list: true
+            fields:
+              - { name: name, label: 標題, type: string }
+              - { name: text, label: 說明, type: string }
+          - { name: guides, label: 三支相疊的手機（中、左、右）, component: shot, list: true }
+      - name: track
+        label: 6 你的練習軌跡
+        type: object
+        fields:
+          - { name: title, label: 標題, type: string }
+          - { name: text, label: 內文, type: text }
+          - { name: front, label: 前面的手機, component: shot }
+          - { name: back, label: 後面的手機, component: shot }
+      - name: end
+        label: 7 結尾
+        type: object
+        fields:
+          - { name: title, label: 標題, type: string }
+          - { name: soon, label: 商店圖標旁的字, type: string }
+
+  - name: longtext
+    label: 長文測試
+    type: file
+    path: content/long-text-test.md
+    fields:
+      - { name: title, label: 標題, type: string }
+      - { name: body, label: 內文, type: rich-text }
+
+  - name: site
+    label: 選單與頁尾
+    type: file
+    path: content/site.json
+    fields:
+      - { name: name, label: 網站名稱, type: string }
+      - { name: en, label: 英文名稱, type: string }
+      - { name: menu, label: 上方選單, type: string, list: true }
+      - name: footer
+        label: 頁尾
+        type: object
+        fields:
+          - { name: links, label: 連結, type: string, list: true }
+          - { name: note, label: 說明, type: text }
+          - { name: copy, label: 版權, type: string }
+
+settings:
+  config: false
+  content:
+    merge: true

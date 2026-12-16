@@ -1,1 +1,11 @@
-# breathgym-site
+# breathgym.app 網站
+
+| 資料夾 | 內容 | 誰來改 |
+| --- | --- | --- |
+| `content/` | 網站文字 | Tina，用 Pages CMS 後台 |
+| `screenshots/` | App 截圖 | Tina，用 Pages CMS 後台 |
+| `layout/`、`build.mjs` | 版面 | Claude |
+| `fonts/` | 字型（Noto Serif TC、Noto Sans TC，SIL OFL 授權） | 不用改 |
+| `badges/` | 商店官方圖標 `app-store.svg`、`google-play.svg` | 待補 |
+
+存檔後 Netlify 會自動執行 `npm run build`，把 `dist/` 放上網。內容有問題時會停止，線上維持前一版。
