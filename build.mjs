@@ -3,6 +3,7 @@
 import fs from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 import sharp from 'sharp';
 import {marked} from 'marked';
 
@@ -17,17 +18,18 @@ const home=await json('content/home.json'), site=await json('content/site.json')
 await fs.rm(OUT,{recursive:true,force:true});
 for(const d of ['','/screenshots','/fonts','/badges']) await fs.mkdir(OUT+d,{recursive:true});
 
-const done=new Map();
+// 檔名可以是中文或有空格；輸出時改用圖片內容產生的代號，換圖後訪客也不會看到舊圖
+const files=await fs.readdir('screenshots'), done=new Map();
 async function shot(s,cls='',lazy=true){
-  const name=path.basename(s?.file??''), src='screenshots/'+name;
-  if(!name||!existsSync(src)) throw new Error(`找不到截圖「${name||'（空白）'}」，請在後台重新選一張`);
+  const name=path.basename(s?.file??''), real=files.find(f=>f.normalize('NFC')===name.normalize('NFC')), src='screenshots/'+real;
+  if(!name||!real) throw new Error(`找不到截圖「${name||'（空白）'}」，請在後台重新選一張`);
   if(!done.has(src)){
-    const out=`/screenshots/${path.parse(name).name}.webp`;
-    const i=await sharp(src).rotate().resize({width:690,withoutEnlargement:true}).webp({quality:88}).toFile(OUT+out);
+    const data=await fs.readFile(src), out=`/screenshots/${createHash('sha1').update(data).digest('hex').slice(0,12)}.webp`;
+    const i=await sharp(data).rotate().resize({width:690,withoutEnlargement:true}).webp({quality:88}).toFile(OUT+out);
     done.set(src,{out,w:i.width,h:i.height});
   }
   const {out,w,h}=done.get(src);
-  return `<img class="ph ${cls}" src="${encodeURI(out)}" width="${w}" height="${h}" alt="${e(s.alt)}"${lazy?' loading="lazy"':''}>`;
+  return `<img class="ph ${cls}" src="${out}" width="${w}" height="${h}" alt="${e(s.alt)}"${lazy?' loading="lazy"':''}>`;
 }
 const pair=async(x,k='')=>`<div class="pair ${k}">${await shot(x.back,'back')}${await shot(x.front,'front')}</div>`;
 

@@ -3,7 +3,7 @@ media:
   input: screenshots
   output: /screenshots
   extensions: [png, jpg, jpeg, webp]
-  rename: safe
+  rename: false  # 保留原檔名。若設為 safe，中文檔名都會變成 file.png 而互相衝突
 
 components:
   shot:
