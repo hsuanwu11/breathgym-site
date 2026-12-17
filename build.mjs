@@ -14,9 +14,9 @@ const e=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g
 const each=(a,f)=>(a??[]).map(f).join('');
 // 短句在詞與詞之間換行，不把「熟悉」「記錄」拆成兩行
 const words=new Intl.Segmenter('zh-Hant',{granularity:'word'});
-const w_=t=>{const o=[];for(const {segment:x} of words.segment(String(t??''))){if(o.length&&(/^[的了著過們，。、；：？！」』）\s]/.test(x)||/[「『（\s]$/.test(o.at(-1))))o[o.length-1]+=x;else o.push(x)}return `<x-w>${o.map(e).join('<wbr>')}</x-w>`};
+const w_=t=>{const o=[];for(const {segment:x} of words.segment(String(t??''))){if(o.length&&(/^[的了著過們，。、；：？！」』）\s]/.test(x)||/[「『（\s]$/.test(o.at(-1))))o[o.length-1]+=x;else o.push(x)}return `<x-w>${o.map(e).join('<wbr>').replace(/[，。、：；]$/,'<x-p>$&</x-p>')}</x-w>`};
 const spans=a=>each(a,x=>`<span>${w_(x)}</span>`);
-const clauses=s=>each(String(s??'').match(/[^，、？]+[，、？]?/g),x=>`<span class="k">${w_(x)}</span>`);
+const clauses=s=>each(String(s??'').match(/[^，、？]+[，、？]?/g),x=>`<span class="k${/[，。、：；）]$/.test(x)?' p':''}">${w_(x)}</span>`);
 
 const P='content/pages/';
 const home=await json('content/home.json'), site=await json('content/site.json');

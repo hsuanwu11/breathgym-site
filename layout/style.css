@@ -11,7 +11,9 @@ h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}img,svg{display:block;
 h1,h2,h3,.say,.cue,.logo,.lead,.duo p,.verse,.close p,.stores p{font-family:var(--serif)}
 h2{font-size:clamp(calc(25*var(--p)),2.7vw,34px);line-height:1.65;font-weight:600;letter-spacing:.1em;text-wrap:balance}
 h3{font-size:calc(20*var(--p));line-height:1.7;font-weight:600;letter-spacing:.08em}
-.k{display:inline-block;text-wrap:balance}x-w{word-break:keep-all;overflow-wrap:anywhere}:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:6px}
+.k{display:inline-block;text-wrap:balance}x-w{word-break:keep-all;overflow-wrap:anywhere}
+/* 置中的句子：句尾標點只算一半寬度，眼睛看起來才會在正中間 */
+.verse>span x-p,.close p>span>.k.p:last-child,.info .say>span>.k.p:last-child{margin-right:-.5em}:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:6px}
 .sec{padding:clamp(76px,9vw,132px) 0}
 .soft,.ways p,.cats li p{color:var(--soft)}
 
@@ -182,6 +184,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none
  nav ul{display:block;font-size:calc(18*var(--p))}nav li+li{border-top:1px solid var(--line)}nav a{padding:14px 4px;border:0}nav a[aria-current]{color:var(--green);font-weight:700}
 }
 @media(max-width:600px){
+ .moment h2 .k:nth-child(3){display:block}.moment h2 .k.p:nth-child(2){margin-right:-.5em}
  .in{width:calc(100% - 56px)}header .in{width:calc(100% - 40px)}
  .close p{font-size:min(calc(21*var(--p)),6.2vw);letter-spacing:.05em}
  .info .say{font-size:min(calc(18.5*var(--p)),5vw);letter-spacing:.02em}
