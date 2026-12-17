@@ -66,7 +66,7 @@ const head=now=>`<header><div class="in"><a class="logo" href="/"><img src="/log
 const foot=now=>`<footer><div class="in"><ul>${links([...site.footer.links,...(showMedia?[{label:media.title,page:'media'}]:[])],now)}</ul><p>${w_(site.footer.note)}</p><p class="copy">${e(site.footer.copy)}</p></div></footer>`;
 const band=a=>a?.length?`<section class="close">${edge('top')}<p>${each(a,x=>`<span>${clauses(x)}</span>`)}</p>${edge('bot')}</section>`:'';
 
-const {hero:h,intro:it,moment:m,start:s,which:w,track:t,end:n}=home;
+const {hero:h,intro:it,moment:m,start:s,which:w,level:l,track:t,end:n}=home;
 const main=`${head('home')}
 <main>
 <section class="hero"><svg class="wave wb" aria-hidden="true"><path class="w1"/><path class="w2"/></svg><svg class="wave wf" aria-hidden="true"><path class="w3"/></svg><div class="cue" aria-hidden="true"><i></i><b></b><span></span></div>
@@ -75,9 +75,10 @@ const main=`${head('home')}
 <section class="sec moment"><div class="in"><h2>${clauses(m.title)}</h2><div class="duo">${each(m.pair,x=>`<p><b>${e(x.who)}</b><span>${e(x.does)}</span></p>`)}</div><p class="verse">${spans(m.lines)}</p></div></section>
 <section class="sec start"><div class="in two">${await pair(s)}<div class="text"><h2>${clauses(s.title)}</h2><ol>${each(s.steps,x=>`<li><div><h3>${w_(x.name)}</h3><p class="soft">${clauses(x.text)}</p></div></li>`)}</ol></div></div></section>
 ${band(s.close)}
-<section class="sec which"><div class="in"><div class="two"><div class="text"><h2>${w_(w.title)}</h2><p class="lead">${clauses(w.lead)}</p><div class="cats"><p class="hint">${clauses(w.hint)}</p><ul>${each(w.groups,(x,i)=>`<li><i>${ic(GROUPS[i]??'')}</i><div><h3>${w_(x.name)}</h3><p>${clauses(x.text)}</p></div></li>`)}</ul></div></div>${await pair(w,'flip')}</div></div></section>
-<section class="sec guides"><div class="in two"><div class="trio">${(await Promise.all(w.guides.map(x=>shot(x)))).join('')}</div><ul class="ways">${each(w.items,(x,i)=>`<li>${curve(RHYTHMS[i%3],i)}<div><h3>${w_(x.name)}</h3><p>${clauses(x.text)}</p></div></li>`)}</ul></div></section>
+<section class="sec which"><div class="in"><div class="two"><div class="text"><h2>${w_(w.title)}</h2><p class="lead">${each(w.lead,x=>`<span>${clauses(x)}</span>`)}</p><div class="cats"><ul>${each(w.groups,(x,i)=>`<li><i>${ic(GROUPS[i]??'')}</i><div><h3>${w_(x.name)}</h3><p>${clauses(x.text)}</p></div></li>`)}</ul></div></div>${await pair(w,'flip')}</div></div></section>
 ${band(w.close)}
+<section class="sec guides"><div class="in two"><div class="trio">${(await Promise.all(l.guides.map(x=>shot(x)))).join('')}</div><div class="text"><h2>${w_(l.title)}</h2><ul class="ways">${each(l.items,(x,i)=>`<li>${curve(RHYTHMS[i%3],i)}<div><h3>${w_(x.name)}</h3><p>${clauses(x.text)}</p></div></li>`)}</ul></div></div></section>
+${band(l.close)}
 <section class="sec track"><div class="in two">${await pair(t)}<div class="text"><h2>${w_(t.title)}</h2><p class="soft">${w_(t.text)}</p></div></div></section>
 <section class="end"><svg viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" fill-opacity=".5" d="M0 92C150 10 290 6 430 70S760 150 900 70 1110 10 1200 40V160H0Z"/><path fill="#0b4f5c" d="M0 128C190 128 250 34 420 34S700 140 880 140 1080 72 1200 72V160H0Z"/></svg><div><h2>${e(n.title)}</h2><div class="stores"><p>${e(n.soon)}</p><ul>${await badge('app-store.svg','App Store','app')}${await badge('google-play.svg','Google Play','goo')}</ul></div></div></section>
 </main>

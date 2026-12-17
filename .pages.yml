@@ -84,8 +84,7 @@ content:
         type: object
         fields:
           - { name: title, label: 標題, type: string }
-          - { name: lead, label: 標題下的句子, type: string }
-          - { name: hint, label: 白色卡片的第一行, type: string }
+          - { name: lead, label: 標題下的句子（一格一行）, type: string, list: true }
           - name: groups
             label: 兩個分類
             type: object
@@ -95,6 +94,12 @@ content:
               - { name: text, label: 說明, type: string }
           - { name: front, label: 前面的手機, component: shot }
           - { name: back, label: 後面的手機, component: shot }
+          - { name: close, label: 深色橫幅的句子（一格一行）, type: string, list: true }
+      - name: level
+        label: 6 找到你的起點
+        type: object
+        fields:
+          - { name: title, label: 標題, type: string }
           - name: items
             label: 呼吸曲線旁的三段文字
             type: object
@@ -105,7 +110,7 @@ content:
           - { name: guides, label: 三支相疊的手機（中、左、右）, component: shot, list: true }
           - { name: close, label: 深色橫幅的句子（一格一行）, type: string, list: true }
       - name: track
-        label: 6 你的練習軌跡
+        label: 7 你的練習軌跡
         type: object
         fields:
           - { name: title, label: 標題, type: string }
@@ -113,7 +118,7 @@ content:
           - { name: front, label: 前面的手機, component: shot }
           - { name: back, label: 後面的手機, component: shot }
       - name: end
-        label: 7 結尾
+        label: 8 結尾
         type: object
         fields:
           - { name: title, label: 標題, type: string }
