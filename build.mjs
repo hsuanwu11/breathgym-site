@@ -62,7 +62,8 @@ async function badge(file,name,cls){
 
 // 選單與頁尾：page 是頁面代號；還沒公開的頁面不會出現
 const links=(a,now)=>each((a??[]).filter(x=>{if(!x.page||!/^(home|guide|faq|disclaimer|privacy|founder|contact|media)$/.test(x.page))throw new Error(`選單「${x.label}」沒有選頁面`);return LIVE.has(x.page)}),x=>`<li><a href="${url(x.page)}"${x.page===now?' aria-current="page"':''}>${e(x.label)}</a></li>`);
-const head=now=>`<header><div class="in"><a class="logo" href="/"><img src="/logo.webp" width="38" height="38" alt=""><span>${e(site.name)}<small>${e(site.en)}</small></span></a><nav aria-label="主選單"><ul>${links(site.menu,now)}</ul></nav></div></header>`;
+const head=now=>`<header><div class="in"><a class="logo" href="/"><img src="/logo.webp" width="38" height="38" alt=""><span>${e(site.name)}<small>${e(site.en)}</small></span></a><button class="bars" type="button" aria-label="選單" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button><nav id="menu" aria-label="主選單"><ul>${links(site.menu,now)}</ul></nav></div></header>
+<script>{const h=document.querySelector('header'),b=h.querySelector('.bars'),set=v=>{h.classList.toggle('open',v);b.setAttribute('aria-expanded',v)};b.addEventListener('click',()=>set(!h.classList.contains('open')));document.addEventListener('click',v=>{if(!v.target.closest('.bars,#menu'))set(false)});document.addEventListener('keydown',v=>{if(v.key==='Escape'&&h.classList.contains('open')){set(false);b.focus()}});addEventListener('pageshow',()=>set(false))}</script>`;
 const foot=now=>`<footer><div class="in"><ul>${links([...site.footer.links,...(showMedia?[{label:media.title,page:'media'}]:[])],now)}</ul><p>${w_(site.footer.note)}</p><p class="copy">${e(site.footer.copy)}</p></div></footer>`;
 const band=a=>a?.length?`<section class="close">${edge('top')}<p>${each(a,x=>`<span>${clauses(x)}</span>`)}</p>${edge('bot')}</section>`:'';
 
