@@ -150,10 +150,9 @@ summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none
  header .in{padding-block:16px}
  /* 首屏：標題縮小、手機縮小，呼吸圓點一打開就看得到 */
  .hero{height:auto}
- .hero .in{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:22px;min-height:clamp(600px,100svh,780px);height:auto;padding:84px 0 92px;text-align:center}.hero .text{margin:0}
+ .hero .in{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:22px;min-height:clamp(600px,100svh,780px);height:auto;padding:84px 0 142px;text-align:center}.hero .text{margin:0}
  .hero h1{padding-left:.2em;font-size:clamp(26px,min(calc(28.5*var(--p)),9vw),44px);line-height:1.6}
- .hero .say{margin-top:12px;font-size:min(calc(18*var(--p)),5.6vw)}
- .lead2{--f:clamp(108px,35vw,168px);left:12px}
+ .lead2{--f:clamp(106px,33.5vw,168px);left:12px}
  .two{grid-template-columns:minmax(0,1fr);gap:30px}
  .two .pair,.two .trio{order:2}
  .pair{width:min(300px,84%)}.trio{width:min(360px,100%)}

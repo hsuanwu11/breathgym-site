@@ -42,7 +42,6 @@ content:
         type: object
         fields:
           - { name: title, label: 大標題（一格一行）, type: string, list: true }
-          - { name: line, label: 標題下的句子, type: string }
           - { name: front, label: 前面的手機, component: shot }
           - { name: back, label: 後面的手機, component: shot }
       - name: intro
@@ -216,6 +215,7 @@ content:
     fields:
       - { name: name, label: 網站名稱, type: string }
       - { name: en, label: 英文名稱, type: string }
+      - { name: tagline, label: 搜尋結果標題的補充, type: string, description: 只出現在瀏覽器分頁和搜尋結果，網頁上不會顯示 }
       - { name: menu, label: 上方選單, component: link, list: true }
       - name: footer
         label: 頁尾
