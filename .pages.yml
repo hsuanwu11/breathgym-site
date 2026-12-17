@@ -12,6 +12,25 @@ components:
       - { name: file, label: 截圖, type: image, required: true }
       - { name: alt, label: 圖片說明, type: string, description: 給看不到圖的人和搜尋引擎用，畫面上不會顯示 }
 
+  link:
+    type: object
+    fields:
+      - { name: label, label: 顯示的字, type: string, required: true }
+      - name: page
+        label: 連到哪一頁
+        type: select
+        required: true
+        options:
+          values:
+            - { value: guide, label: 使用說明 }
+            - { value: faq, label: 常見問題 }
+            - { value: disclaimer, label: 免責聲明與練習提醒 }
+            - { value: privacy, label: 隱私權政策 }
+            - { value: founder, label: 關於創辦人 }
+            - { value: contact, label: 聯絡 }
+            - { value: media, label: 影音 }
+            - { value: home, label: 首頁 }
+
 content:
   - name: home
     label: 首頁
@@ -45,12 +64,7 @@ content:
             fields:
               - { name: who, label: 大字, type: string }
               - { name: does, label: 小字, type: string }
-          - name: groups
-            label: 兩組句子
-            type: object
-            list: true
-            fields:
-              - { name: lines, label: 句子（一格一行）, type: string, list: true }
+          - { name: lines, label: 兩個圓下面的句子（一格一行）, type: string, list: true }
       - name: start
         label: 4 怎麼開始
         type: object
@@ -90,6 +104,7 @@ content:
               - { name: name, label: 標題, type: string }
               - { name: text, label: 說明, type: string }
           - { name: guides, label: 三支相疊的手機（中、左、右）, component: shot, list: true }
+          - { name: close, label: 深色橫幅的句子（一格一行）, type: string, list: true }
       - name: track
         label: 6 你的練習軌跡
         type: object
@@ -105,13 +120,94 @@ content:
           - { name: title, label: 標題, type: string }
           - { name: soon, label: 商店圖標旁的字, type: string }
 
-  - name: longtext
-    label: 長文測試
+  - name: guide
+    label: 使用說明
     type: file
-    path: content/long-text-test.md
+    path: content/pages/guide.md
+    fields:
+      - { name: title, label: 標題, type: string }
+      - { name: notice, label: 最上面的提醒, type: string, description: 不需要時清空，這一行就不會出現 }
+      - { name: body, label: 內文, type: rich-text }
+
+  - name: faq
+    label: 常見問題
+    type: file
+    path: content/pages/faq.json
+    fields:
+      - { name: title, label: 標題, type: string }
+      - name: items
+        label: 問題（可新增、刪除、拖曳排序）
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{fields.q}" } }
+        fields:
+          - { name: q, label: 問題, type: string, required: true }
+          - { name: a, label: 回答（空一行就是新的一段）, type: text, required: true }
+
+  - name: disclaimer
+    label: 免責聲明與練習提醒
+    type: file
+    path: content/pages/disclaimer.md
     fields:
       - { name: title, label: 標題, type: string }
       - { name: body, label: 內文, type: rich-text }
+
+  - name: privacy
+    label: 隱私權政策
+    type: file
+    path: content/pages/privacy.md
+    fields:
+      - { name: title, label: 標題, type: string }
+      - { name: updated, label: 最後更新日期, type: string, description: 改內文時，日期也要一起改 }
+      - { name: body, label: 內文, type: rich-text }
+
+  - name: founder
+    label: 關於創辦人
+    type: file
+    path: content/pages/founder.json
+    fields:
+      - { name: title, label: 標題, type: string }
+      - { name: name, label: 姓名, type: string }
+      - { name: role, label: 頭銜, type: string }
+      - { name: photo, label: 照片（直式）, type: image, description: 沒有照片時，頁面會自動調整版面 }
+      - { name: photoAlt, label: 照片說明, type: string }
+      - { name: text, label: 內文（一格一段）, type: text, list: true }
+      - { name: notes, label: 最下面的小字（一格一行）, type: string, list: true }
+
+  - name: contact
+    label: 聯絡
+    type: file
+    path: content/pages/contact.json
+    fields:
+      - { name: title, label: 標題, type: string }
+      - { name: intro, label: 開頭（一格一行）, type: text, list: true, description: 寫到「常見問題」會自動變成連結 }
+      - { name: email, label: 信箱, type: string }
+      - { name: note, label: 信箱下的說明, type: text }
+      - name: reply
+        label: 關於回信
+        type: object
+        fields:
+          - { name: title, label: 標題, type: string }
+          - { name: text, label: 內文, type: text }
+      - { name: privacy, label: 最後一行, type: text, description: 寫到「隱私權政策」會自動變成連結 }
+
+  - name: media
+    label: 影音（預留）
+    type: file
+    path: content/pages/media.json
+    fields:
+      - { name: show, label: 公開這一頁, type: boolean, description: 打開而且至少有一支影片，網站才會出現這一頁 }
+      - { name: title, label: 標題, type: string }
+      - name: items
+        label: 影片（可新增、刪除、拖曳排序）
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{fields.name}" } }
+        fields:
+          - { name: link, label: YouTube 連結, type: string, required: true }
+          - { name: name, label: 影片主題, type: string, required: true }
+          - { name: text, label: 簡單說明, type: text }
+          - { name: cover, label: 封面圖（可不填，會自動用 YouTube 的封面）, type: image }
+      - { name: playlist, label: YouTube 播放清單網址, type: string, description: 只要填一次，每支影片都會帶上這個清單 }
+      - { name: more, label: 最下面按鈕的字, type: string }
 
   - name: site
     label: 選單與頁尾
@@ -120,12 +216,12 @@ content:
     fields:
       - { name: name, label: 網站名稱, type: string }
       - { name: en, label: 英文名稱, type: string }
-      - { name: menu, label: 上方選單, type: string, list: true }
+      - { name: menu, label: 上方選單, component: link, list: true }
       - name: footer
         label: 頁尾
         type: object
         fields:
-          - { name: links, label: 連結, type: string, list: true }
+          - { name: links, label: 連結, component: link, list: true }
           - { name: note, label: 說明, type: text }
           - { name: copy, label: 版權, type: string }
 

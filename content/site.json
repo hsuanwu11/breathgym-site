@@ -2,21 +2,51 @@
   "name": "呼吸健身房",
   "en": "Breath Gym",
   "menu": [
-    "使用說明",
-    "常見問題",
-    "關於創辦人",
-    "聯絡"
+    {
+      "label": "使用說明",
+      "page": "guide"
+    },
+    {
+      "label": "常見問題",
+      "page": "faq"
+    },
+    {
+      "label": "關於創辦人",
+      "page": "founder"
+    },
+    {
+      "label": "聯絡",
+      "page": "contact"
+    }
   ],
   "footer": {
     "links": [
-      "使用說明",
-      "常見問題",
-      "免責聲明與練習提醒",
-      "隱私權政策",
-      "關於創辦人",
-      "聯絡"
+      {
+        "label": "使用說明",
+        "page": "guide"
+      },
+      {
+        "label": "常見問題",
+        "page": "faq"
+      },
+      {
+        "label": "免責聲明與練習提醒",
+        "page": "disclaimer"
+      },
+      {
+        "label": "隱私權政策",
+        "page": "privacy"
+      },
+      {
+        "label": "關於創辦人",
+        "page": "founder"
+      },
+      {
+        "label": "聯絡",
+        "page": "contact"
+      }
     ],
     "note": "呼吸健身房提供呼吸練習與健康教育內容，不用於疾病診斷或治療，也不能取代專業醫療建議。",
-    "copy": "© 2026 Breath Gym"
+    "copy": "© 2027 Breath Gym"
   }
 }
