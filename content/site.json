@@ -4,6 +4,10 @@
   "tagline": "呼吸節拍器 App",
   "menu": [
     {
+      "label": "首頁",
+      "page": "home"
+    },
+    {
       "label": "使用說明",
       "page": "guide"
     },
