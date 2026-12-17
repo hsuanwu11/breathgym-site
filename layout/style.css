@@ -32,7 +32,7 @@ nav a{display:block;padding:8px 6px;line-height:1.6;border-bottom:2px solid tran
 /* 首屏 */
 .hero{position:relative;height:clamp(700px,100svh,800px);overflow:hidden;background:linear-gradient(#0a4654,#12687a);color:#fff}
 .hero .in{position:relative;z-index:3;height:100%;display:grid;grid-template-columns:auto auto;justify-content:center;gap:clamp(48px,8vw,110px);align-items:center;padding:124px 0 120px}.hero .text{margin-bottom:84px}
-h1{font-size:clamp(calc(36*var(--p)),4vw,50px);line-height:1.75;font-weight:500;letter-spacing:.2em}h1 span{display:block}
+h1{font-size:clamp(calc(30*var(--p)),2.9vw,37px);line-height:1.75;font-weight:500;letter-spacing:.2em}h1 span{display:block}
 .say{margin-top:20px;font-size:clamp(calc(18*var(--p)),1.6vw,21px);font-weight:500;letter-spacing:.12em;line-height:1.9}
 .wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .wb{z-index:1}.wf{z-index:4}
@@ -122,7 +122,7 @@ footer p{margin:30px auto 0;max-width:40em;font-size:calc(16*var(--p));line-heig
 
 /* 內頁 */
 .mast{background:linear-gradient(#0a4654,#0b4f5c);color:#fff;text-align:center;padding-top:132px;position:relative}
-.mast h1{font-size:clamp(calc(27*var(--p)),3.6vw,42px);line-height:1.5;letter-spacing:.12em;padding:0 20px 18px calc(20px + .12em);text-wrap:balance}
+.mast h1{font-size:clamp(calc(21*var(--p)),2.1vw,27px);line-height:1.5;letter-spacing:.12em;padding:0 20px 18px calc(20px + .12em);text-wrap:balance}
 .mast .edge{position:absolute;left:0;top:calc(100% - 3px)}.mast::after{content:"";position:absolute;inset:auto 0 -2px;height:8px;background:#0b4f5c;z-index:1}
 .sheet{position:relative;width:min(820px,86%);margin:clamp(84px,10vw,140px) auto clamp(64px,8vw,110px);padding:clamp(28px,5vw,60px);background:#fff;border-radius:26px;box-shadow:0 22px 50px -30px #0b4f5c80}
 .nw{display:inline-block}.sheet a{color:var(--green);text-underline-offset:4px}
@@ -143,7 +143,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none
 .mail a,.mail button,.more a{display:grid;place-items:center;min-height:54px;padding:8px 24px;border-radius:14px;font:500 calc(18*var(--p))/1.5 var(--sans);letter-spacing:.02em}
 .mail a,.more a{background:var(--teal);color:#fff;text-decoration:none}.mail button{border:1px solid var(--green);background:#fff;color:var(--green);cursor:pointer;min-width:6em}
 .reply{margin:38px 0 26px;padding:26px 28px;background:#e9f6f9;border-radius:18px}.reply h2{font-size:calc(20*var(--p));margin-bottom:10px}.reply p{text-align:left;text-wrap:pretty}
-.founder{width:min(720px,86%)}.founder h2{font-size:clamp(calc(25*var(--p)),2.8vw,32px);letter-spacing:.08em}.role{margin-top:6px;color:var(--green);font-weight:600}.role span+span::before{content:"、"}
+.founder{width:min(720px,86%)}.founder h2{font-size:calc(20*var(--p));letter-spacing:.08em}.role{margin-top:6px;color:var(--green);font-weight:600}.role span+span::before{content:"、"}
 .founder p:not(.role){margin-top:22px}.founder .small{margin-top:36px;padding-top:22px;border-top:1px solid var(--line)}
 .founder.with{width:min(920px,86%);display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(28px,5vw,56px);align-items:start}.photo{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:20px}
 .media{width:min(920px,86%);background:none;box-shadow:none;padding:0}.media ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
@@ -156,7 +156,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none
  /* 首屏：標題縮小、手機縮小，呼吸圓點一打開就看得到 */
  .hero{height:auto}
  .hero .in{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:22px;min-height:clamp(600px,100svh,780px);height:auto;padding:84px 0 142px;text-align:center}.hero .text{margin:0}
- .hero h1{padding-left:.2em;font-size:clamp(26px,min(calc(28.5*var(--p)),9vw),44px);line-height:1.6}
+ .hero h1{padding-left:.2em;font-size:clamp(22px,min(calc(24*var(--p)),7.6vw),34px);line-height:1.7}
  .lead2{--f:clamp(106px,33.5vw,168px);left:12px}
  .two{grid-template-columns:minmax(0,1fr);gap:30px}
  .two .pair,.two .trio{order:2}
