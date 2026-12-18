@@ -87,8 +87,8 @@ h1{font-size:clamp(calc(30*var(--p)),2.9vw,37px);line-height:1.75;font-weight:50
 /* 怎麼開始 */
 .in.two,.which>.in{width:min(1030px,86%)}.guides .in.two{width:min(1200px,90%)}.in.two{grid-template-columns:minmax(0,1fr) minmax(0,422px)}.which .two{grid-template-columns:minmax(0,422px) minmax(0,1fr)}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,76px);align-items:center}
 .start ol{margin-top:34px;display:grid;gap:28px;counter-reset:s}.start li p{text-wrap:balance}
-.start li{counter-increment:s;display:grid;grid-template-columns:46px minmax(0,1fr)}
-.start li::before{content:counter(s);font:500 calc(28*var(--p))/1.2 var(--serif);color:var(--green)}
+.start li{display:block}
+.start li::before{display:block;margin-bottom:4px;font:600 calc(17*var(--p))/1.6 var(--serif);letter-spacing:.12em;color:var(--green)}.start li:nth-child(1)::before{content:"第一步"}.start li:nth-child(2)::before{content:"第二步"}.start li:nth-child(3)::before{content:"第三步"}.start li:nth-child(4)::before{content:"第四步"}.start li:nth-child(5)::before{content:"第五步"}
 
 /* 深色波浪色帶 */
 .close{position:relative;color:#fff;text-align:center;margin:clamp(4px,1vw,16px) 0}
