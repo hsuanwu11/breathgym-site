@@ -148,7 +148,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none
 .mail a,.mail button,.more a{display:grid;place-items:center;min-height:54px;padding:8px 24px;border-radius:14px;font:500 calc(18*var(--p))/1.5 var(--sans);letter-spacing:.02em}
 .mail a,.more a{background:var(--teal);color:#fff;text-decoration:none}.mail button{border:1px solid var(--green);background:#fff;color:var(--green);cursor:pointer;min-width:6em}
 .reply{margin:38px 0 26px;padding:26px 28px;background:#e9f6f9;border-radius:18px}.reply h2{font-size:calc(20*var(--p));margin-bottom:10px}.reply p{text-align:left;text-wrap:pretty}
-.founder{width:min(720px,86%)}.founder h2{font-size:calc(20*var(--p));letter-spacing:.08em}.role{margin-top:6px;color:var(--green);font-weight:600}.role span+span::before{content:"、"}
+.founder{width:min(720px,86%)}.founder h2{font-size:calc(20*var(--p));letter-spacing:.08em}.role{margin-top:6px;color:var(--green);font-weight:600}
 .founder p:not(.role){margin-top:22px}.founder .small{margin-top:36px;padding-top:22px;border-top:1px solid var(--line)}
 .founder.with{width:min(920px,86%);display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(28px,5vw,56px);align-items:start}.photo{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:20px}
 .media{width:min(920px,86%);background:none;box-shadow:none;padding:0}.media ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}

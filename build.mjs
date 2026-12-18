@@ -128,7 +128,7 @@ add('contact',contact.title,`<p class="big">${each(contact.intro,x=>`<span>${lin
 <p>${w_(contact.note)}</p><section class="reply"><h2>${e(contact.reply.title)}</h2><p>${w_(contact.reply.text)}</p></section><p class="small">${linkNames(contact.privacy,['隱私權政策'])}</p>
 <script>document.querySelector('[data-copy]').addEventListener('click',async v=>{const b=v.currentTarget;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='已複製';setTimeout(()=>b.textContent='複製',2000)}catch{location.href='mailto:'+b.dataset.copy}})</script>`,'contact');
 const photo=founder.photo?await shot({file:founder.photo,alt:founder.photoAlt}):'';
-add('founder',founder.title,`${photo.replace('class="ph "','class="photo"')}<div><h2>${e(founder.name)}</h2><p class="role">${each(String(founder.role).split('、'),x=>`<span>${e(x)}</span>`)}</p>${each(founder.text,x=>`<p>${w_(x)}</p>`)}<ul class="small">${each(founder.notes,x=>`<li>${e(x)}</li>`)}</ul></div>`,'founder'+(photo?' with':''));
+add('founder',founder.title,`${photo.replace('class="ph "','class="photo"')}<div><h2>${e(founder.name)}</h2><p class="role">${String(founder.role).split('、').map(x=>`<span>${e(x)}</span>`).join('<span class="sep">、</span>')}</p>${each(founder.text,x=>`<p>${w_(x)}</p>`)}<ul class="small">${each(founder.notes,x=>`<li>${e(x)}</li>`)}</ul></div>`,'founder'+(photo?' with':''));
 
 // 影音頁：後台打開「公開這一頁」而且有影片時才會產生。封面存到自己的網站，點了另開新分頁到 YouTube
 if(showMedia){
