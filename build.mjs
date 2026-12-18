@@ -105,7 +105,9 @@ async function doc(p){
 }
 const shell=(p,title,body,cls='')=>`${head(p)}<div class="mast"><h1>${e(title)}</h1>${edge('bot')}</div><main class="sheet ${cls}">${body}</main>${foot(p)}`;
 
-const pages={}, text=t=>t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+// 搜尋結果的描述：用第一段內文（跳過提醒、日期、職稱），中文字之間不留空格
+const flat=t=>t.replace(/<\/?(x-w|x-p|wbr|span|a|b|strong|em|small|br)\b[^>]*>/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').replace(/([\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]) (?=[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef])/g,'$1').trim();
+const pages={}, text=t=>{const m=t.replace(/<details\b[\s\S]*?<\/details>/g,'').match(/<p(?![^>]*class="(notice|date|role|small)")[^>]*>[\s\S]*?<\/p>/);return flat(m?m[0]:t)};
 const css=(await read('layout/style.css')), js=await read('layout/wave.js'), V=hash(css+js);
 const page=(t,desc,cls,body,script='')=>`<!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>${e(t)}</title>
@@ -113,14 +115,14 @@ const page=(t,desc,cls,body,script='')=>`<!DOCTYPE html>
 <link rel="stylesheet" href="/fonts.css?FONTS"><link rel="stylesheet" href="/style.css?${V}"></head><body class="vb ${cls}">
 ${body}
 ${script}</body></html>`;
-const add=(p,title,body,cls)=>{const b=shell(p,title,body,cls);pages[p+'/index.html']=page(`${title}｜${site.name} ${site.en}`,text(body).slice(0,110),'plain',b)};
+const add=(p,title,body,cls,desc)=>{const b=shell(p,title,body,cls);pages[p+'/index.html']=page(`${title}｜${site.name} ${site.en}`,(desc??text(body)).slice(0,120),'plain',b)};
 
 pages['index.html']=page(`${site.name} ${site.en}｜${site.tagline}`,it.about.join(''),'',main,`<script src="/wave.js?${V}"></script>`);
 for(const p of ['guide','disclaimer','privacy']){
   const d=await doc(p);
   add(p,d.title,`${d.notice?`<p class="notice">${linkNames(d.notice,['免責聲明與練習提醒'])}</p>`:''}${d.updated?`<p class="date">最後更新日期：${e(d.updated)}</p>`:''}${d.toc}${d.body}`,'article');
 }
-add('faq',faq.title,each(faq.items,x=>`<details><summary><span>${w_(x.q)}</span></summary><div>${md(x.a,'faq')}</div></details>`),'faq article');
+add('faq',faq.title,each(faq.items,x=>`<details><summary><span>${w_(x.q)}</span></summary><div>${md(x.a,'faq')}</div></details>`),'faq article',faq.items.slice(0,4).map(x=>x.q).join(''));
 add('contact',contact.title,`<p class="big">${each(contact.intro,x=>`<span>${linkNames(x,['常見問題'])}</span>`)}</p>
 <div class="mail"><a href="mailto:${e(contact.email)}">${e(contact.email)}</a><button type="button" data-copy="${e(contact.email)}">複製</button></div>
 <p>${w_(contact.note)}</p><section class="reply"><h2>${e(contact.reply.title)}</h2><p>${w_(contact.reply.text)}</p></section><p class="small">${linkNames(contact.privacy,['隱私權政策'])}</p>
