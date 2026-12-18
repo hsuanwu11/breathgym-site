@@ -55,7 +55,7 @@ h1{font-size:clamp(calc(30*var(--p)),2.9vw,37px);line-height:1.75;font-weight:50
 .pair{position:relative;width:min(425px,100%);aspect-ratio:1/1.5588;margin-inline:auto}
 .pair .ph,.trio .ph{position:absolute;box-shadow:0 0 0 1px #fff,0 0 16px 3px #ffffffd9,0 0 72px 12px #0b4f5c52,0 28px 54px -14px #0b4f5c80}
 .pair .back{width:50.8%;left:0;top:14.6%}.pair .front{width:72%;right:0;top:0}
-.flip .back{left:auto;right:0}.which .pair{aspect-ratio:1/1.342}.which .pair .back{width:54%;left:0;right:auto;top:6.4%}.which .pair .front{width:62%;right:0;left:auto}.flip .front{right:auto;left:0}
+.flip .back{left:auto;right:0}.flip .front{right:auto;left:0}
 .trio{position:relative;width:min(100%,calc((100svh - 120px)/1.106),720px);aspect-ratio:470/520;margin-inline:auto}
 .trio .ph:nth-child(1){--w:218px;width:46.4%;left:26.8%;top:0;z-index:3}
 .trio .ph:nth-child(2){--w:160px;width:34%;left:0;top:22%;z-index:2}
