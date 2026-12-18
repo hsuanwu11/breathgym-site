@@ -5,7 +5,7 @@ const IN=4,OUT=6,T=10,ease=v=>(1-Math.cos(Math.PI*v))/2;
 const breath=s=>{s=((s%T)+T)%T;return s<IN?ease(s/IN):1-ease((s-IN)/OUT)};
 const curves=[...document.querySelectorAll('.curve')].map(el=>({r:el.dataset.r.split(',').map(Number),clip:el.querySelector('rect'),dot:el.querySelector('circle')}));
 let W=0,H=0,base=0,amp=0,speed=0,up=[40,22],dot=0,t=1.6,last=0,run=!matchMedia('(prefers-reduced-motion:reduce)').matches;
-const size=()=>{W=hero.clientWidth;H=Math.ceil(hero.getBoundingClientRect().height);const s=W<=820;amp=s?48:76;base=H-(s?16:34);up=s?[22,12]:[40,22];speed=s?42:84;dot=s?W*.14:W*.34;draw()};
+const size=()=>{W=hero.clientWidth;H=Math.ceil(hero.getBoundingClientRect().height);const s=W<=820;amp=s?48:62;base=H-(s?16:18);up=s?[22,12]:[40,22];speed=s?42:84;dot=s?W*.14:W*.34;draw()};
 const fill=(shift,a,b)=>{let d='M0 '+H;for(let x=0;x<=W+14;x+=14)d+='L'+x+' '+(b-a*breath(t+shift+(x-dot)/speed)).toFixed(1);return d+'L'+(W+14)+' '+H+'Z'};
 function draw(){
  p1.setAttribute('d',fill(-2.4,amp*1.1,base-up[0]));p2.setAttribute('d',fill(1.5,amp*.9,base-up[1]));p3.setAttribute('d',fill(0,amp,base));

@@ -51,6 +51,7 @@ content:
           - { name: about, label: 介紹（一格一行）, type: string, list: true }
           - { name: facts, label: 五個特色, type: string, list: true }
           - { name: privacy, label: 隱私說明, type: string }
+          - { name: launch, label: 特色下方的上架說明, type: string, description: 上架後可改成「App Store 與 Google Play 現已推出」 }
       - name: moment
         label: 3 想專心、或放鬆
         type: object
@@ -222,6 +223,7 @@ content:
       - { name: en, label: 英文名稱, type: string }
       - { name: tagline, label: 搜尋結果標題的補充, type: string, description: 只出現在瀏覽器分頁和搜尋結果，網頁上不會顯示 }
       - { name: menu, label: 上方選單, component: link, list: true }
+      - { name: download, label: 上方選單最右邊的下載按鈕, type: string, description: 點了會跳到首頁最下面的下載區 }
       - name: footer
         label: 頁尾
         type: object
