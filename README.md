@@ -2,7 +2,7 @@
 
 | 資料夾 | 內容 | 誰來改 |
 | --- | --- | --- |
-| `content/` | 網站文字 | Tina，用 Pages CMS 後台 |
+| `content/` | 網站文字（首頁、選單；其他頁在 `content/pages/`） | Tina，用 Pages CMS 後台 |
 | `screenshots/` | App 截圖 | Tina，用 Pages CMS 後台 |
 | `layout/`、`build.mjs` | 版面 | Claude |
 | `fonts/` | 字型（Noto Serif TC、Noto Sans TC，SIL OFL 授權） | 不用改 |

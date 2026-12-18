@@ -9,7 +9,8 @@
     "node": ">=22"
   },
   "dependencies": {
-    "marked": "^18.4.2",
-    "sharp": "^0.35.6"
+    "marked": "18.4.2",
+    "sharp": "0.35.6",
+    "subset-font": "2.10.0"
   }
 }
