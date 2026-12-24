@@ -5,6 +5,16 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# 檔名會隨內容改變，訪客看過一次就不用重新下載，減少流量
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/screenshots/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 # 測試期間不讓搜尋引擎收錄。正式上線時刪除這一段。
 [[headers]]
   for = "/*"
