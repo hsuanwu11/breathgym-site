@@ -112,6 +112,9 @@ def render(name, prog, ev):
     return o
 
 
+LAST = [43, 50, 55, 59, 62]  # 最後一個和弦
+
+
 def seg(b):
     return [(0, 4, b)] if isinstance(b, str) else [(0, 2, b[0]), (2, 2, b[1])]
 
@@ -130,7 +133,7 @@ def arp(v, pat, ring):
     out = []
     for i, b in enumerate(bars):
         if i == 32:
-            for j, p in enumerate([43, 50, 55, 59, 62]):
+            for j, p in enumerate(LAST):
                 out.append((clock(128) + j * .09, 7, p, v * .85))
             break
         for s, l, c in seg(b):
