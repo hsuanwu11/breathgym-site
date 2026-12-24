@@ -151,7 +151,9 @@ if(showMedia){
 pages['404.html']=page(`找不到這個頁面｜${site.name}`,site.name,'plain',shell('','找不到這個頁面','<p>網址可能打錯了，或頁面已經移走。</p><p class="more"><a href="/">回首頁</a></p>','contact'));
 
 // 小班課的 2 分鐘休息畫面：任何頁面、選單、頁尾都不連到這裡，也永遠不讓搜尋引擎收錄（正式上線後仍要保留）
-pages['quiet-meadow/index.html']=page('安靜片刻','','rest',await read('layout/rest.html'),`<script>${await read('layout/rest.js')}</script>`).replace('</head>',`<meta name="robots" content="noindex,nofollow"><style>${await read('layout/rest.css')}</style></head>`).replace('<meta name="description" content="">','');
+pages['quiet-meadow/index.html']=page('安靜片刻','','rest',await read('layout/rest.html'),`<script>${(await read('layout/rest.js')).replace("IMG='rest-img/'","IMG='/quiet-meadow/rest-img/'")}</script>`).replace('</head>',`<meta name="robots" content="noindex,nofollow"><style>${await read('layout/rest.css')}</style></head>`).replace('<meta name="description" content="">','');
+
+await fs.cp('layout/rest-img',`${OUT}/quiet-meadow/rest-img`,{recursive:true});
 
 // 字型：只留網站用到的字。首頁的字一組，其他頁多出來的字另一組，看到那些頁才會下載
 const chars=x=>new Set([...x.replace(/<(script|style)[\s\S]*?<\/\1>/g,'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&')].filter(c=>c.codePointAt(0)>32));
