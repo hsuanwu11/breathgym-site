@@ -26,8 +26,8 @@ assert len(roots) == len(zheng_mel) == len(flute_mel) == 29
 
 
 def clock(b):
-    e = 104
-    return b if b < e else b + .012 * (b - e) ** 2
+    e = 104  # 整首放慢一點點，讓結尾接到 2 分鐘
+    return 1.037 * (b if b < e else b + .012 * (b - e) ** 2)
 
 
 def render(name, prog, ev):
@@ -134,14 +134,15 @@ def strings():
             continue
         for s, l, c in w.seg(r):
             a = clock(i * 4 + s)
-            e = clock(i * 4 + s + l) if i < 28 else a + 6
+            e = clock(i * 4 + s + l) if i < 28 else a + 9
             for k in (0, 1, 2):
-                ev.append((a - .2, e - a + .4, R[c][k], 48 if i < 10 else 54, 0, 0))
+                ev.append((a - .2, e - a + .4, R[c][k], 48 if i < 10 else 54 if i < 27 else 66, 0, 0))
     return ev
 
 
 if __name__ == '__main__':
     z, lo, f, st = render('z', 107, zheng()), render('zl', 107, zheng_low()), render('fl', 73, flute()), render('sg', 49, strings())
+    st[:, int(SR * 114):] *= 1 + 1.8 * np.clip((np.arange(st.shape[1] - int(SR * 114)) / SR) / 3, 0, 1)
     z, lo = mellow(z, 1500, .5), mellow(lo, 1300, .5)
     lvl = lambda x, db, f0, f1: x / np.sqrt((x[:, int(SR * f0):int(SR * f1)] ** 2).mean()) * 10 ** (db / 20)
     z, f = lvl(z, -22, 8, 40), lvl(f, -21.5, 42, 100)
@@ -151,7 +152,7 @@ if __name__ == '__main__':
     send = w.lowpass(z, 4600) * .42 + w.lowpass(f, 3600) * .42 + w.lowpass(lo, 3000) * .2 + st * .4
     y = w.sosfilt(w.butter(2, 45, 'high', fs=SR, output='sos'), dry + w.hall(send), axis=1)
     n = np.arange(y.shape[1]) / SR
-    y *= np.clip(n / .05, 0, 1) * np.cos(np.clip((n - 122) / 5.6, 0, 1) * np.pi / 2) ** 2
+    y *= np.clip(n / .05, 0, 1) * np.cos(np.clip((n - 122.5) / 5.2, 0, 1) * np.pi / 2) ** 2
     y = np.tanh(y / np.abs(y).max() * .95) * .75
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-b:a', '192k',
                     '-metadata', 'title=春水', '/tmp/chunshui.mp3'], input=y.T.astype('f4').tobytes(), check=True)
