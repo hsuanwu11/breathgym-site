@@ -330,7 +330,7 @@ function scroll(W){
 }
 
 /* ---------- 六：市集長卷（清院本清明上河圖，1736，國立故宮博物院藏，公有領域） ----------
-   照原畫從右邊開始看，慢慢往左走。要加下一段：把圖放進 rest-img/，在 MAKE 和 rest.html 各加一筆 */
+   照原畫從右邊開始看，慢慢往左走。編號 1–10 是原畫由右到左的順序；人少的（1、3、9、10）排前面，人多的（8、2、5、7、6、4）排最後（Tina 2026-12-24） */
 const PICS={},IMG='rest-img/',pic=f=>PICS[f]||(PICS[f]=Object.assign(new Image(),{src:IMG+f}));
 const market=file=>W=>{const im=pic(file);let seen=null;
  return(c,t)=>{
@@ -343,7 +343,7 @@ const market=file=>W=>{const im=pic(file);let seen=null;
  }};
 
 /* ---------- 播放 ---------- */
-const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),MAKE=[W=>ranges(W,0),W=>ranges(W,1),W=>ranges(W,2),scroll,market('market-1.webp'),meadow,forest,sea],cards=[...pick.querySelectorAll('button')];
+const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),MK=n=>Object.assign(market(`market-${n}.webp`),{n}),MAKE=[W=>ranges(W,0),W=>ranges(W,1),W=>ranges(W,2),scroll,MK(1),MK(3),MK(9),MK(10),meadow,forest,sea,MK(8),MK(2),MK(5),MK(7),MK(6),MK(4)],cards=[...pick.querySelectorAll('button')];
 const seek=$('seek');let drag=false;
 let now=0,scene=null,t=0,run=false,on=false,last=0,wide=0,scale=1,lock=null,timer=0;
 const build=()=>{const w=innerWidth,h=innerHeight,k=min(devicePixelRatio||1,2,Math.sqrt(2.6e6/(w*h)));view.width=Math.round(w*k);view.height=Math.round(h*k);scale=view.height/H;const W=Math.round(view.width/scale);if(W!==wide||!scene){wide=W;scene=MAKE[now](W)}paint()};
@@ -352,7 +352,7 @@ const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch
 const show=()=>{body.classList.remove('idle');clearTimeout(timer);if(on&&run&&t<LEN)timer=setTimeout(()=>body.classList.add('idle'),2600)};
 const state=()=>{const s=max(0,Math.ceil(LEN-t)),x=floor(s/60)+':'+String(s%60).padStart(2,'0');if($('left').textContent!==x)$('left').textContent=x;if(!drag)seek.value=min(LEN,t);seek.style.setProperty('--at',min(100,t/LEN*100)+'%');$('hello').classList.toggle('on',on&&t>.6&&t<9);$('bye').classList.toggle('on',on&&t>=LEN)};
 const hold=v=>{run=v;const[a,b]=$('hold').children;a.hidden=!v;b.hidden=v;last=performance.now();show()};
-const start=i=>{now=i;body.classList.toggle('pale',i===3||i===4);body.classList.toggle('silk',i===4);scene=null;t=0;on=true;pick.hidden=true;bar.hidden=false;build();hold(true);state();awake();document.activeElement?.blur()};
+const start=i=>{now=i;body.classList.toggle('pale',i===3||!!MAKE[i].n);body.classList.toggle('silk',!!MAKE[i].n);scene=null;t=0;on=true;pick.hidden=true;bar.hidden=false;build();hold(true);state();awake();document.activeElement?.blur()};
 const menu=()=>{on=false;run=false;clearTimeout(timer);body.classList.remove('idle');pick.hidden=false;bar.hidden=true;state();lock?.release?.().catch(()=>{});lock=null};
 /* 依真實時間走：就算中途切到別的視窗，回來時仍然是正確的剩餘時間 */
 const loop=n=>{if(on&&run&&drag)last=n;else if(on&&run){const was=t;t+=max(0,n-last)/1000;last=n;paint();state();if(was<LEN&&t>=LEN)show()}requestAnimationFrame(loop)};
@@ -366,6 +366,6 @@ for(const e of['pointermove','pointerdown','keydown'])addEventListener(e,show);
 addEventListener('keydown',e=>{if(on&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();hold(!run)}});
 addEventListener('resize',()=>{if(scene)build()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)awake()});
 bar.hidden=true;build();requestAnimationFrame(loop);
-cards.forEach((b,i)=>setTimeout(()=>{const v=b.querySelector('canvas'),c=v.getContext('2d',{alpha:false});if(i===4){const m=pic('market-1-s.webp'),f=()=>c.drawImage(m,0,0,640,400);m.complete&&m.naturalWidth?f():m.addEventListener('load',f);setTimeout(()=>pic('market-1.webp'),900);return}c.scale(.4,.4);MAKE[i](1600)(c,[19,19,19,46,0,112,112,104][i])},60+i*60));
+cards.forEach((b,i)=>setTimeout(()=>{const v=b.querySelector('canvas'),c=v.getContext('2d',{alpha:false});if(MAKE[i].n){const m=pic(`market-${MAKE[i].n}-s.webp`),f=()=>c.drawImage(m,0,0,640,400);m.complete&&m.naturalWidth?f():m.addEventListener('load',f);return}c.scale(.4,.4);MAKE[i](1600)(c,({3:46,8:112,9:112,10:104})[i]||19)},60+i*60));
 window.restView={at:s=>{t=s;paint();state()},still:(i,s)=>{start(i);hold(false);t=s;paint();state()},speed:()=>{const a=performance.now();for(let i=0;i<40;i++){t=100+i/60;paint();cx.getImageData(0,0,1,1)}return(performance.now()-a)/40}};
 }
