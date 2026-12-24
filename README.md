@@ -9,3 +9,10 @@
 | `badges/` | 商店官方圖標 `app-store.svg`、`google-play.svg` | 待補 |
 
 存檔後 Netlify 會自動執行 `npm run build`，把 `dist/` 放上網。內容有問題時會停止，線上維持前一版。
+
+## 小班課的休息畫面 `/quiet-meadow/`
+
+測量共振頻率時，兩組之間休息 2 分鐘用。檔案是 `layout/rest.html`、`rest.css`、`rest.js`。
+
+- 任何頁面、選單、頁尾都不要連到這裡；頁面自帶 noindex，正式上線時也要保留。
+- 畫面裡不可以有固定節拍的起伏（例如規律的海浪），以免學員不自覺跟著呼吸。
