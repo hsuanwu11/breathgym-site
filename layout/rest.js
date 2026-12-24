@@ -209,22 +209,50 @@ function sea(W){
  };
 }
 
-/* ---------- 四：遠山晨光（和官網首頁的波浪同一組顏色與線條） ---------- */
+/* ---------- 四：遠山星空（和官網首頁的波浪同一組顏色與線條） ---------- */
+/* 黃道十二星座：[赤經(時), 赤緯(度), 星等]…，連線；名稱在 rest.html 的 #signs，順序相同 */
+const SIGNS=[
+[[[10.139,11.97,1.4],[10.122,16.76,3.5],[10.333,19.84,2],[10.278,23.42,3.4],[9.879,26.01,3.9],[9.764,23.77,3],[11.235,20.52,2.6],[11.237,15.43,3.3],[11.818,14.57,2.1]],'0-1-2-3-4-5 2-6-8-7-0 6-7'],
+[[[13.42,-11.16,1],[13.166,-5.54,4.4],[12.694,-1.45,2.7],[12.332,-.67,3.9],[11.845,1.76,3.6],[12.927,3.4,3.4],[13.036,10.96,2.8],[13.578,-.6,3.4],[14.027,1.54,4.3],[14.771,1.89,3.7],[14.267,-6,4.1],[14.718,-5.66,3.9]],'0-1-2-3-4 2-5-6 5-7-0 7-8-9 0-10-11'],
+[[[14.848,-16.04,2.8],[15.283,-9.38,2.6],[15.592,-14.79,3.9],[15.068,-25.28,3.3],[15.617,-28.14,3.6],[15.644,-29.78,3.7]],'3-0-1-2-4-5 0-2'],
+[[[16.49,-26.43,1],[16.353,-25.59,2.9],[16.005,-22.62,2.3],[16.091,-19.81,2.6],[15.981,-26.11,2.9],[16.598,-28.22,2.8],[16.836,-34.29,2.3],[16.864,-38.05,3],[16.91,-42.36,3.6],[17.203,-43.24,3.3],[17.622,-43,1.9],[17.793,-40.13,3],[17.708,-39.03,2.4],[17.56,-37.1,1.6]],'3-2-4 2-1-0-5-6-7-8-9-10-11-12-13'],
+[[[18.097,-30.42,3],[18.35,-29.83,2.7],[18.403,-34.38,1.8],[18.466,-25.42,2.8],[18.761,-26.99,3.2],[18.921,-26.3,2],[19.116,-27.67,3.3],[19.044,-29.88,2.6],[18.229,-21.06,3.8]],'0-1-2-0 1-3-4-5-6-7-4 7-2 1-4 3-8'],
+[[[20.301,-12.54,3.6],[20.35,-14.78,3.1],[20.768,-25.27,4.1],[20.864,-26.92,4.1],[21.444,-22.41,3.7],[21.784,-16.13,2.9],[21.668,-16.66,3.7],[21.371,-16.83,4.3],[21.099,-17.23,4.1]],'0-1-2-3-4-5-6-7-8-1'],
+[[[20.795,-9.5,3.8],[21.526,-5.57,2.9],[22.096,-.32,2.9],[22.361,-1.39,3.8],[22.48,-.02,3.7],[22.589,-.12,4],[22.281,-7.78,4.2],[22.877,-7.58,3.7],[22.911,-15.82,3.3],[23.157,-21.17,3.7],[23.239,-6.05,4.2]],'0-1-2-3-4-5 2-6-8 5-7-10-9'],
+[[[23.286,3.28,3.7],[23.466,6.38,4.3],[23.666,5.63,4.1],[23.701,1.78,4.5],[23.449,1.26,4.8],[23.988,6.86,4],[24.811,7.59,4.4],[25.049,7.89,4.3],[25.503,6.14,4.6],[25.691,5.49,4.4],[26.034,2.76,3.8],[25.757,9.16,4.3],[25.525,15.35,3.6],[25.437,19.17,4.8],[25.229,24.58,4.7],[25.324,27.26,4.8],[25.194,30.09,4.5]],'0-1-2-3-4-0 2-5-6-7-8-9-10-11-12-13-14-15-16'],
+[[[1.892,19.29,3.9],[1.911,20.81,2.6],[2.12,23.46,2],[2.833,27.26,3.6]],'0-1-2-3'],
+[[[4.599,16.51,.9],[4.478,15.87,3.4],[4.33,15.63,3.7],[4.382,17.54,3.8],[4.477,19.18,3.5],[5.438,28.61,1.7],[5.627,21.14,3],[4.011,12.49,3.5],[3.453,9.73,3.7]],'0-1-2-3-4-5 0-6 2-7-8'],
+[[[7.577,31.89,1.6],[7.755,28.03,1.1],[6.629,16.4,1.9],[6.383,22.51,2.9],[6.732,25.13,3],[6.248,22.51,3.3],[7.335,21.98,3.5],[7.068,20.57,3.8],[6.755,12.9,3.4],[7.186,30.25,4.4],[7.599,26.9,4.1],[7.302,16.54,3.6],[7.741,24.4,3.6]],'0-9-4-3-5 1-10-6-7-2 9-10-12 6-11-8'],
+[[[8.745,18.15,3.9],[8.721,21.47,4.7],[8.778,28.76,4],[8.975,11.86,4.3],[8.275,9.19,3.5]],'2-1-0-3 0-4']];
+const sign=(k,cx,cy,bw,bh)=>{const[S,l]=SIGNS[k],D=S.reduce((a,s)=>a+s[1],0)/S.length*PI/180,p=S.map(([h,d])=>[-h*15*cos(D),-d]),X=p.map(q=>q[0]),Y=p.map(q=>q[1]),x0=min(...X),x1=max(...X),y0=min(...Y),y1=max(...Y),z=min(bw/(x1-x0),bh/(y1-y0));
+ return{pts:p.map(([x,y],i)=>({x:cx+(x-(x0+x1)/2)*z,y:cy+(y-(y0+y1)/2)*z,m:S[i][2]})),base:cy+(y1-y0)/2*z,cx,lines:l.split(' ').flatMap(s=>{const a=s.split('-').map(Number);return a.slice(1).map((b,i)=>[a[i],b])})}};
+/* 星光：每顆快慢不同、不規則地閃 */
+const twinkle=(t,k,v)=>.62+.38*N(t*v,k)+.35*max(0,N(t*v*1.9,k+7)-.35);
+const star=(c,x,y,s,a)=>{if(a<=.01)return;glow(c,x,y,s*5.5,'#dff6ff',min(1,a*.6));c.globalAlpha=min(1,a);c.fillStyle='#fff';c.beginPath();c.arc(x,y,s,0,7);c.fill();if(s>2.6){const l=s*(2.2+3.4*a);c.globalAlpha=min(1,a*.75);c.beginPath();for(const[u,v]of[[l,0],[0,l]]){c.moveTo(x-u,y-v);c.quadraticCurveTo(x,y,x+v*.13,y+u*.13);c.quadraticCurveTo(x,y,x+u,y+v);c.quadraticCurveTo(x,y,x-v*.13,y-u*.13);c.quadraticCurveTo(x,y,x-u,y-v)}c.fill()}c.globalAlpha=1};
+let turn=0;
 function ranges(W){
- const r=rng(404),n=7,L=[...Array(n)].map((_,i)=>{const u=i/(n-1);return{u,y:lerp(455,925,u**1.12),a:lerp(40,58,u),f:lerp(.0052,.0026,u),q:r()*9,q2:r()*9,v:lerp(1.2,7,u),night:mix('#23798a','#05262f',u),dawn:mix('#cdebec','#0f5f6c',u**.85),at:6+i*13}});
- const veils=[...Array(9)].map((_,i)=>({i:i%(n-1),x:r(),w:520+r()*520,h:34+r()*34,v:(5+r()*7)*(i%2?1:-1),a:.2+r()*.2,k:i*9})),dust=[...Array(W<800?18:38)].map(()=>({x:r(),y:.25+r()*.6,s:1.3+r()*2.4,k:r()*99,v:2+r()*4}));
+ const r=rng(404),n=7,small=W<800,names=document.getElementById('signs').textContent.split('、'),font=getComputedStyle(document.documentElement).getPropertyValue('--serif');document.fonts?.load(`500 24px ${font}`,names.join('')).catch(()=>{});
+ const L=[...Array(n)].map((_,i)=>{const u=i/(n-1);return{u,y:lerp(500,935,u**1.12),a:lerp(36,56,u),f:lerp(.0052,.0026,u),q:r()*9,q2:r()*9,v:lerp(3,13,u),night:mix('#23798a','#05262f',u),dawn:mix('#cdebec','#0f5f6c',u**.85)}});
+ const veils=[...Array(9)].map((_,i)=>({i:i%(n-1),x:r(),w:520+r()*520,h:34+r()*34,v:(12+r()*13)*(i%2?1:-1),a:.2+r()*.2,k:i*9}));
+ const field=[...Array(small?70:170)].map(()=>({x:r()*W,y:r()**1.15*500,s:.8+r()**2*1.9,k:r()*999,v:.8+r()*1.5,t0:r()*7-2}));
  const puff=spr(512,128,c=>{c.scale(256,64);c.translate(1,1);const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(240,250,250,.9)');g.addColorStop(.5,'rgba(240,250,250,.38)');g.addColorStop(1,'rgba(240,250,250,0)');c.fillStyle=g;c.fillRect(-1,-1,2,2)});
+ /* 一次播放出現四個星座；間隔刻意不相等，不形成固定節拍 */
+ const show=[[small?8:2.5,small?21:24,.17,235],[24,28,.7,225],[49.5,24,.4,220],[71,28,.76,235]].map(([at,dur,x,y],i)=>{const k=(turn+i)%12;return{at,dur,name:names[k],...sign(k,W*(small?.5:x),small?250:y,small?W*.7:430,small?260:275)}});
  return(c,t)=>{
-  const day=sm(4,118,t),warm=sm(35,120,t);
-  c.fillStyle=grad(c,0,720,...pal([[0,'#06303b','#0b4a58','#12687a'],[55,'#0e5666','#2f8797','#8cc9cf'],[120,'#5fb0bf','#a9dce0','#f4faee']],t));c.fillRect(0,0,W,H);
-  glow(c,W*lerp(.3,.42,day),lerp(620,400,warm),620,'#fdfdea',.85*warm);
-  L.forEach((l,i)=>{const X=t*l.v,Y=x=>l.y+l.a*(sin((x+X)*l.f+l.q)*.62+sin((x+X*1.4)*l.f*2.1+l.q2)*.38);
+  const day=sm(66,119,t),warm=sm(78,120,t),dark=1-sm(88,113,t);
+  c.fillStyle=grad(c,0,720,...pal([[0,'#042731','#083f4c','#12687a'],[68,'#073442','#0f5767','#2f8593'],[94,'#1f7183','#4fa3b0','#a6d6d6'],[120,'#5fb0bf','#a9dce0','#f4faee']],t));c.fillRect(0,0,W,H);
+  for(const s of field)star(c,s.x,s.y,s.s,dark*sm(s.t0,s.t0+2.5,t)*twinkle(t,s.k,s.v)*.85);
+  for(const g of show){const q=t-g.at,out=dark*sm(g.dur,g.dur-5,q);if(q<0||out<=0)continue;
+   c.lineCap='round';g.lines.forEach(([a,b],i)=>{const d=6/g.lines.length,u=sm(3+i*d,3+i*d+1.6,q);if(u<=0)return;const A=g.pts[a],B=g.pts[b];c.globalAlpha=.42*out;c.strokeStyle='#bfeaf0';c.lineWidth=1.5;c.beginPath();c.moveTo(A.x,A.y);c.lineTo(lerp(A.x,B.x,u),lerp(A.y,B.y,u));c.stroke()});c.globalAlpha=1;
+   g.pts.forEach((p,i)=>{const d=4/g.pts.length;star(c,p.x,p.y,max(2.7,6.4-p.m*.95),out*sm(i*d,i*d+1.3,q)*(.35+.75*twinkle(t,i*13+g.at,1.3+i%3*.4)))});
+   c.globalAlpha=.8*out*sm(8,11,q);c.fillStyle='#e6f7f8';c.font=`500 ${small?26:24}px ${font}`;c.textAlign='center';c.fillText([...g.name].join('\u2009'),g.cx,min(g.base+52,450));c.globalAlpha=1}
+  if(warm>0)glow(c,W*lerp(.3,.42,day),lerp(620,430,warm),620,'#fdfdea',.85*warm);
+  L.forEach((l,i)=>{const X=t*l.v,Y=x=>l.y+l.a*(sin((x+X)*l.f+l.q)*.62+sin((x+X*1.3)*l.f*2.1+l.q2)*.38);
    const p=new Path2D(),e=new Path2D();p.moveTo(-20,H+20);for(let x=-20;x<=W+20;x+=14){const y=Y(x);p.lineTo(x,y);x===-20?e.moveTo(x,y):e.lineTo(x,y)}p.lineTo(W+20,H+20);p.closePath();
    const col=mix(l.night,l.dawn,day);c.fillStyle=grad(c,l.y-l.a,l.y+230,col,mix(col,'#c9ebea',(.1+.34*day)*(1-l.u*.75)));c.fill(p);
-   /* 一道光沿著稜線慢慢走過，每一層時間不同 */
-   const g0=(t-l.at)/52;if(g0>0&&g0<1){const m=lerp(-.25,1.25,g0)*W,g=c.createLinearGradient(m-W*.24,0,m+W*.24,0),a=.85*sm(0,.12,g0)*sm(1,.88,g0);g.addColorStop(0,'rgba(196,246,232,0)');g.addColorStop(.5,`rgba(226,252,244,${a})`);g.addColorStop(1,'rgba(196,246,232,0)');c.strokeStyle=g;c.lineWidth=1.6+l.u*2;c.stroke(e)}
-   for(const v of veils)if(v.i===i){const w=v.w*1.6,x=((v.x*(W+w)+t*v.v)%(W+w)+W+w)%(W+w)-w;c.globalAlpha=v.a*(.35+.65*sm(0,60,t))*(.8+.2*N(t*.12,v.k));c.drawImage(puff,x,l.y+30-v.h,w,v.h*2.6)}c.globalAlpha=1});
-  c.fillStyle='#f2fdf6';for(const d of dust){const x=((d.x*W+t*d.v)%(W+20)),y=d.y*H-t*.5+N(t*.12,d.k)*20;c.globalAlpha=max(0,.3+.55*N(t*.35,d.k+1));c.beginPath();c.arc(x,y,d.s,0,7);c.fill()}c.globalAlpha=1;
+   /* 光沿著稜線走過，一開始就有，每一層時間不同 */
+   for(const at of[i*7.3-3,50+i*8.7]){const g0=(t-at)/31;if(g0<=0||g0>=1)continue;const m=lerp(-.25,1.25,g0)*W,g=c.createLinearGradient(m-W*.24,0,m+W*.24,0),a=.85*sm(0,.12,g0)*sm(1,.88,g0);g.addColorStop(0,'rgba(196,246,232,0)');g.addColorStop(.5,`rgba(226,252,244,${a})`);g.addColorStop(1,'rgba(196,246,232,0)');c.strokeStyle=g;c.lineWidth=1.6+l.u*2;c.stroke(e)}
+   for(const v of veils)if(v.i===i){const w=v.w*1.6,x=((v.x*(W+w)+t*v.v)%(W+w)+W+w)%(W+w)-w;c.globalAlpha=v.a*(.5+.5*day)*(.8+.2*N(t*.12,v.k));c.drawImage(puff,x,l.y+30-v.h,w,v.h*2.6)}c.globalAlpha=1});
  };
 }
 
@@ -237,7 +265,9 @@ const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch
 const show=()=>{body.classList.remove('idle');clearTimeout(timer);if(on&&run&&t<LEN)timer=setTimeout(()=>body.classList.add('idle'),2600)};
 const state=()=>{const s=max(0,Math.ceil(LEN-t)),x=floor(s/60)+':'+String(s%60).padStart(2,'0');if($('left').textContent!==x)$('left').textContent=x;$('hello').classList.toggle('on',on&&t>.6&&t<9);$('bye').classList.toggle('on',on&&t>=LEN)};
 const hold=v=>{run=v;const[a,b]=$('hold').children;a.hidden=!v;b.hidden=v;last=performance.now();show()};
-const start=i=>{now=i;scene=null;t=0;on=true;pick.hidden=true;bar.hidden=false;build();hold(true);state();awake();document.activeElement?.blur()};
+/* 星座輪流：每播一次換下四個，三次輪完十二個；記在這台電腦上，下次上課接著輪 */
+let upcoming=0;try{upcoming=(+localStorage.getItem('restSigns')||0)%12}catch{}
+const start=i=>{now=i;if(MAKE[i]===ranges){turn=upcoming;upcoming=(turn+4)%12;try{localStorage.setItem('restSigns',upcoming)}catch{}}scene=null;t=0;on=true;pick.hidden=true;bar.hidden=false;build();hold(true);state();awake();document.activeElement?.blur()};
 const menu=()=>{on=false;run=false;clearTimeout(timer);body.classList.remove('idle');pick.hidden=false;bar.hidden=true;state();lock?.release?.().catch(()=>{});lock=null};
 /* 依真實時間走：就算中途切到別的視窗，回來時仍然是正確的剩餘時間 */
 const loop=n=>{if(on&&run){const was=t;t+=max(0,n-last)/1000;last=n;paint();state();if(was<LEN&&t>=LEN)show()}requestAnimationFrame(loop)};
@@ -248,6 +278,6 @@ for(const e of['pointermove','pointerdown','keydown'])addEventListener(e,show);
 addEventListener('keydown',e=>{if(on&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();hold(!run)}});
 addEventListener('resize',()=>{if(scene)build()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)awake()});
 bar.hidden=true;build();requestAnimationFrame(loop);
-cards.forEach((b,i)=>setTimeout(()=>{const v=b.querySelector('canvas'),c=v.getContext('2d',{alpha:false});c.scale(.4,.4);MAKE[i](1600)(c,[112,112,100,78][i])},60+i*60));
-window.restView={still:(i,s)=>{start(i);hold(false);t=s;paint();state()},speed:()=>{const a=performance.now();for(let i=0;i<40;i++){t=100+i/60;paint();cx.getImageData(0,0,1,1)}return(performance.now()-a)/40}};
+cards.forEach((b,i)=>setTimeout(()=>{const v=b.querySelector('canvas'),c=v.getContext('2d',{alpha:false});c.scale(.4,.4);MAKE[i](1600)(c,[112,112,100,19][i])},60+i*60));
+window.restView={at:s=>{t=s;paint();state()},still:(i,s)=>{start(i);hold(false);t=s;paint();state()},speed:()=>{const a=performance.now();for(let i=0;i<40;i++){t=100+i/60;paint();cx.getImageData(0,0,1,1)}return(performance.now()-a)/40}};
 }
