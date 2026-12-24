@@ -352,7 +352,7 @@ const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch
 const show=()=>{body.classList.remove('idle');clearTimeout(timer);if(on&&run&&t<LEN)timer=setTimeout(()=>body.classList.add('idle'),2600)};
 const state=()=>{const s=max(0,Math.ceil(LEN-t)),x=floor(s/60)+':'+String(s%60).padStart(2,'0');if($('left').textContent!==x)$('left').textContent=x;if(!drag)seek.value=min(LEN,t);seek.style.setProperty('--at',min(100,t/LEN*100)+'%');$('hello').classList.toggle('on',on&&t>.6&&t<9);$('bye').classList.toggle('on',on&&t>=LEN)};
 /* 音樂：畫面編號 → 檔案。跟著畫面的時間走，暫停、拖拉都同步；作曲程式在 music/ */
-const AUDIO='rest-audio/',PIANO='weiguang-piano.mp3',CHINA='chunshui.mp3',SONGS={0:PIANO,1:PIANO,2:PIANO,3:CHINA,4:CHINA,5:CHINA,6:CHINA,7:CHINA,10:PIANO},song=new Audio();song.preload='auto';let want=true,playing='';
+const AUDIO='rest-audio/',PIANO='weiguang-piano.mp3',CHINA='chunshui.mp3',SONGS={0:PIANO,1:PIANO,2:PIANO,3:CHINA,4:CHINA,5:'xingzhou.mp3',6:CHINA,7:CHINA,10:'wanfeng.mp3'},song=new Audio();song.preload='auto';let want=true,playing='';
 /* 先整首載入，拖拉時才跳得準 */
 const READY={};for(const f of new Set(Object.values(SONGS)))fetch(AUDIO+f).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{READY[f]=URL.createObjectURL(b)}).catch(()=>{});
 const sound=()=>{const f=SONGS[now];$('music').hidden=!on||!f;const[a,b]=$('music').children;a.hidden=!want;b.hidden=want;
