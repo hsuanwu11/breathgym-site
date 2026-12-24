@@ -8,7 +8,7 @@ html,body.rest{height:100%;overflow:hidden;background:#cfe6ea}
 .rest .note p{font-size:clamp(18px,2vw,28px);letter-spacing:.12em;font-weight:500}
 .rest .pick{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:32px 20px;background:#eaf6f6e0;color:#0f3842;text-align:center}
 .rest .pick h1{font-size:clamp(26px,3vw,40px)}.rest .pick p{font-size:18px}
-.rest .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,36px);width:min(1080px,100%);margin-top:22px}
+.rest .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,36px);width:min(1280px,100%);margin-top:22px}
 .rest .cards button{border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .rest .cards canvas{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 14px 34px -16px #0b4f5c99;transition:transform .4s}
 .rest .cards button:hover canvas{transform:translateY(-4px)}
@@ -19,3 +19,4 @@ html,body.rest{height:100%;overflow:hidden;background:#cfe6ea}
 .rest.idle{cursor:none}.rest.idle .bar:not(:focus-within){opacity:0;pointer-events:none}
 @media(max-width:640px){.rest .cards{grid-template-columns:minmax(0,300px);justify-content:center}.rest .pick{justify-content:flex-start}.rest .bar :is(button,a){padding:0 10px;font-size:16px}}
 .rest .pick .home{margin-top:22px;padding:8px 22px;font-size:17px;text-underline-offset:6px}
+@media(min-width:641px) and (max-width:1000px){.rest .cards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(680px,100%)}}
