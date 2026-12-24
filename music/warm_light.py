@@ -1,7 +1,7 @@
 """休息畫面音樂〈微光〉：原創旋律與和聲。
 樂器音色用 MuseScore General SoundFont（MIT 授權與公有領域取樣，可自由使用、可商用）。
 需要：fluidsynth、musescore-general-soundfont、mido、scipy、ffmpeg
-執行：python3 music/warm_light.py → /tmp/weiguang-piano.mp3、/tmp/weiguang-guitar.mp3"""
+執行：python3 music/warm_light.py → /tmp/weiguang-piano.mp3（吉他版 Tina 不要，已刪）"""
 import subprocess
 import wave
 
@@ -216,9 +216,3 @@ if __name__ == '__main__':
     master([(piano_mel, -20, .30, 4200), (piano_arp, -24, .26, 2600),
             (strings, -29, .5, 3000), (cello, -31, .35, 1600)],
            '/tmp/weiguang-piano.mp3', '微光（鋼琴）')
-    guitar_arp = render('gl', 24, arp(52, [0, 2, 3, 4, 2, 3, 4, 3], .3))
-    guitar_mel = render('gm', 24, melody(70))
-    harp_mel = render('hm', 46, melody(50, .8))
-    master([(guitar_mel, -20, .34, 4600), (guitar_arp, -23.5, .26, 3400), (harp_mel, -29, .5, 3600),
-            (strings, -28, .5, 2800), (cello, -31, .35, 1600)],
-           '/tmp/weiguang-guitar.mp3', '微光（吉他）')
