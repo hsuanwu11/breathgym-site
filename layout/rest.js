@@ -330,7 +330,7 @@ function scroll(W){
 }
 
 /* ---------- 六：市集長卷（清院本清明上河圖，1736，國立故宮博物院藏，公有領域） ----------
-   照原畫從右邊開始看，慢慢往左走。編號 1–10 是原畫由右到左的順序；只放人少的 1、3、9、10；人多的 2、4–8 已拿掉（Tina 2026-12-24），圖檔保留在 layout/rest-img-off/，不會放上網站 */
+   照原畫從右邊開始看，慢慢往左走。編號 1–10 是原畫由右到左的順序；只放人少的 1、3、9、10，頁面上稱為市集長卷一、二、三、四；10 的左端已裁掉落款與印章；人多的 2、4–8 已拿掉（Tina 2026-12-24），圖檔保留在 layout/rest-img-off/，不會放上網站 */
 const PICS={},IMG='rest-img/',pic=f=>PICS[f]||(PICS[f]=Object.assign(new Image(),{src:IMG+f}));
 const market=file=>W=>{const im=pic(file);let seen=null;
  return(c,t)=>{

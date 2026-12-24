@@ -79,14 +79,14 @@ def zheng():
         for b, d, p in w.notes(s):
             a = clock(i * 4 + b)
             slide = -2 if d >= 1.5 and int(p) in (71, 66, 76, 78) else 0
-            ev.append((a + hum(.008), min(3.4, d + 1.6), p, 74 + (4 if b == 0 else 0) + hum(2), slide, .12 if d >= 2 else 0))
+            ev.append((a + hum(.008), min(3.4, d + 1.6), p, 60 + (4 if b == 0 else 0) + hum(2), slide, .12 if d >= 2 else 0))
     # 刮奏：開頭與結尾各一次，很輕
-    run = [50, 52, 54, 57, 59, 62, 64, 66, 69, 71, 74, 76, 78, 81]
+    run = [45, 47, 50, 52, 54, 57, 59, 62, 64, 66, 69, 71]
     for j, p in enumerate(run):
-        ev.append((.5 + 1.5 * (j / 13) ** .85, 3.4, p, 34 + j * 1.6, 0, 0))
+        ev.append((.5 + 1.5 * (j / 11) ** .85, 3.4, p, 32 + j, 0, 0))
     e = clock(112)
     for j, p in enumerate([38, 50, 57, 62, 66, 69, 74]):
-        ev.append((e + j * .14, 7, p, 56 - j * 2, 0, 0))
+        ev.append((e + j * .14, 7, p, 36 - j, 0, 0))
     return ev
 
 
@@ -117,6 +117,16 @@ def flute():
     return ev
 
 
+def mellow(x, cut, shelf):
+    """讓古箏變柔：削掉撥弦瞬間的尖銳，再把高頻收掉（Tina：古箏太尖）"""
+    e = np.abs(x).max(0)
+    fast = w.sosfilt(w.butter(1, 60, fs=SR, output='sos'), e) + 1e-5
+    slow = w.sosfilt(w.butter(1, 5, fs=SR, output='sos'), e) + 1e-5
+    g = w.sosfilt(w.butter(1, 80, fs=SR, output='sos'), np.minimum(1, (slow * 1.6 / fast)) ** .7)
+    y = w.sosfilt(w.butter(2, cut, fs=SR, output='sos'), x * np.clip(g, .2, 1), axis=1)
+    return y + shelf * w.lowpass(x, 700)
+
+
 def strings():
     ev = []
     for i, r in enumerate(roots):
@@ -132,12 +142,13 @@ def strings():
 
 if __name__ == '__main__':
     z, lo, f, st = render('z', 107, zheng()), render('zl', 107, zheng_low()), render('fl', 73, flute()), render('sg', 49, strings())
+    z, lo = mellow(z, 1500, .5), mellow(lo, 1300, .5)
     lvl = lambda x, db, f0, f1: x / np.sqrt((x[:, int(SR * f0):int(SR * f1)] ** 2).mean()) * 10 ** (db / 20)
-    z, f = lvl(z, -21, 8, 40), lvl(f, -21.5, 42, 100)
+    z, f = lvl(z, -22, 8, 40), lvl(f, -21.5, 42, 100)
     lo, st = lvl(lo, -27, 40, 100), lvl(st, -33, 40, 100)
     # master 會再依 40–90 秒正規化，所以直接在這裡混音
     dry = sum(w.lowpass(x, c) for x, c in ((z, 4600), (f, 3600), (lo, 3000), (st, 1800)))
-    send = w.lowpass(z, 4600) * .32 + w.lowpass(f, 3600) * .42 + w.lowpass(lo, 3000) * .2 + st * .4
+    send = w.lowpass(z, 4600) * .42 + w.lowpass(f, 3600) * .42 + w.lowpass(lo, 3000) * .2 + st * .4
     y = w.sosfilt(w.butter(2, 45, 'high', fs=SR, output='sos'), dry + w.hall(send), axis=1)
     n = np.arange(y.shape[1]) / SR
     y *= np.clip(n / .05, 0, 1) * np.cos(np.clip((n - 122) / 5.6, 0, 1) * np.pi / 2) ** 2
