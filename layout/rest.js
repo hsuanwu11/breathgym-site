@@ -330,7 +330,7 @@ function scroll(W){
 }
 
 /* ---------- 六：市集長卷（清院本清明上河圖，1736，國立故宮博物院藏，公有領域） ----------
-   照原畫從右邊開始看，慢慢往左走。編號 1–10 是原畫由右到左的順序；人少的（1、3、9、10）排前面，人多的（8、2、5、7、6、4）排最後（Tina 2026-12-24） */
+   照原畫從右邊開始看，慢慢往左走。編號 1–10 是原畫由右到左的順序；只放人少的 1、3、9、10；人多的 2、4–8 已拿掉（Tina 2026-12-24），圖檔保留在 layout/rest-img-off/，不會放上網站 */
 const PICS={},IMG='rest-img/',pic=f=>PICS[f]||(PICS[f]=Object.assign(new Image(),{src:IMG+f}));
 const market=file=>W=>{const im=pic(file);let seen=null;
  return(c,t)=>{
@@ -343,7 +343,7 @@ const market=file=>W=>{const im=pic(file);let seen=null;
  }};
 
 /* ---------- 播放 ---------- */
-const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),MK=n=>Object.assign(market(`market-${n}.webp`),{n}),MAKE=[W=>ranges(W,0),W=>ranges(W,1),W=>ranges(W,2),scroll,MK(1),MK(3),MK(9),MK(10),meadow,forest,sea,MK(8),MK(2),MK(5),MK(7),MK(6),MK(4)],cards=[...pick.querySelectorAll('button')];
+const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),MK=n=>Object.assign(market(`market-${n}.webp`),{n}),MAKE=[W=>ranges(W,0),W=>ranges(W,1),W=>ranges(W,2),scroll,MK(1),MK(3),MK(9),MK(10),meadow,forest,sea],cards=[...pick.querySelectorAll('button')];
 const seek=$('seek');let drag=false;
 let now=0,scene=null,t=0,run=false,on=false,last=0,wide=0,scale=1,lock=null,timer=0;
 const build=()=>{const w=innerWidth,h=innerHeight,k=min(devicePixelRatio||1,2,Math.sqrt(2.6e6/(w*h)));view.width=Math.round(w*k);view.height=Math.round(h*k);scale=view.height/H;const W=Math.round(view.width/scale);if(W!==wide||!scene){wide=W;scene=MAKE[now](W)}paint()};
