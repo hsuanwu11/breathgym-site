@@ -351,17 +351,25 @@ const paint=()=>{cx.setTransform(scale,0,0,scale,0,0);cx.globalAlpha=1;scene(cx,
 const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
 const show=()=>{body.classList.remove('idle');clearTimeout(timer);if(on&&run&&t<LEN)timer=setTimeout(()=>body.classList.add('idle'),2600)};
 const state=()=>{const s=max(0,Math.ceil(LEN-t)),x=floor(s/60)+':'+String(s%60).padStart(2,'0');if($('left').textContent!==x)$('left').textContent=x;if(!drag)seek.value=min(LEN,t);seek.style.setProperty('--at',min(100,t/LEN*100)+'%');$('hello').classList.toggle('on',on&&t>.6&&t<9);$('bye').classList.toggle('on',on&&t>=LEN)};
-const hold=v=>{run=v;const[a,b]=$('hold').children;a.hidden=!v;b.hidden=v;last=performance.now();show()};
+/* 音樂：畫面編號 → 檔案。跟著畫面的時間走，暫停、拖拉都同步；作曲程式在 music/ */
+const AUDIO='rest-audio/',SONGS={0:'xingkong-1.mp3'},song=new Audio();song.preload='auto';let want=true,playing='';
+/* 先整首載入，拖拉時才跳得準 */
+const READY={};for(const f of Object.values(SONGS))fetch(AUDIO+f).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{READY[f]=URL.createObjectURL(b)}).catch(()=>{});
+const sound=()=>{const f=SONGS[now];$('music').hidden=!on||!f;const[a,b]=$('music').children;a.hidden=!want;b.hidden=want;
+ if(!f||!on||!run||drag||!want||t>126){song.pause();return}
+ const src=READY[f]||AUDIO+f;if(playing!==src){playing=src;song.src=src}if(abs(song.currentTime-t)>.3)song.currentTime=t;song.play().catch(()=>{})};
+$('music').addEventListener('click',()=>{want=!want;sound();document.activeElement?.blur()});
+const hold=v=>{run=v;const[a,b]=$('hold').children;a.hidden=!v;b.hidden=v;last=performance.now();show();sound()};
 const start=i=>{now=i;body.classList.toggle('pale',i===3||!!MAKE[i].n);body.classList.toggle('silk',!!MAKE[i].n);scene=null;t=0;on=true;pick.hidden=true;bar.hidden=false;build();hold(true);state();awake();document.activeElement?.blur()};
-const menu=()=>{on=false;run=false;clearTimeout(timer);body.classList.remove('idle');pick.hidden=false;bar.hidden=true;state();lock?.release?.().catch(()=>{});lock=null};
+const menu=()=>{on=false;run=false;sound();clearTimeout(timer);body.classList.remove('idle');pick.hidden=false;bar.hidden=true;state();lock?.release?.().catch(()=>{});lock=null};
 /* 依真實時間走：就算中途切到別的視窗，回來時仍然是正確的剩餘時間 */
 const loop=n=>{if(on&&run&&drag)last=n;else if(on&&run){const was=t;t+=max(0,n-last)/1000;last=n;paint();state();if(was<LEN&&t>=LEN)show()}requestAnimationFrame(loop)};
 cards.forEach((b,i)=>b.addEventListener('click',()=>start(i)));
 $('hold').addEventListener('click',()=>hold(!run));$('again').addEventListener('click',()=>start(now));$('next').addEventListener('click',()=>start((now+1)%MAKE.length));$('menu2').addEventListener('click',menu);
 const root=document.documentElement;if(root.requestFullscreen)$('full').addEventListener('click',()=>{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{});document.activeElement?.blur()});else $('full').hidden=true;
 /* 拖拉時間軸：拖著的時候畫面停在那一刻，放開後從那裡繼續 */
-seek.addEventListener('pointerdown',()=>{drag=true});for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{if(drag){drag=false;last=performance.now();seek.blur();show()}});
-seek.addEventListener('input',()=>{t=+seek.value;last=performance.now();paint();state();show()});
+seek.addEventListener('pointerdown',()=>{drag=true;sound()});for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{if(drag){drag=false;last=performance.now();seek.blur();show();sound()}});
+seek.addEventListener('input',()=>{t=+seek.value;last=performance.now();paint();state();show();if(!drag)sound()});
 for(const e of['pointermove','pointerdown','keydown'])addEventListener(e,show);
 addEventListener('keydown',e=>{if(on&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();hold(!run)}});
 addEventListener('resize',()=>{if(scene)build()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)awake()});
