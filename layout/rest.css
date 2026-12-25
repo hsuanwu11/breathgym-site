@@ -31,7 +31,7 @@ html,body.rest{height:100%;overflow:hidden;background:#cfe6ea}
 .rest.pale .note{color:#0f3842;text-shadow:0 0 14px #fff,0 0 30px #fff}
 .rest.silk .note{color:#2e2a20;text-shadow:0 0 6px #f6f0de,0 0 16px #f6f0de,0 0 30px #f6f0de,0 0 48px #f6f0de}
 .rest .cards small{display:block;font-size:16px;font-weight:400;line-height:1.4;letter-spacing:.1em}
-/* 開場靜止的 2 秒：上一支的文字立刻消失，不留殘影 */
+/* 開場靜止的 4 秒：上一支的文字立刻消失，不留殘影 */
 .rest.lead #hello,.rest.lead #bye{transition:none;opacity:0}
 /* 選畫面頁最上面一排：左邊回首頁、中間一句話、右邊是老師用的長度（小而淡，學員不用讀） */
 .rest .pickhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0 16px;width:min(1200px,100%,150vh)}
