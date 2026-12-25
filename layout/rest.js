@@ -343,27 +343,32 @@ const market=file=>W=>{const im=pic(file);let seen=null;
  }};
 
 /* ---------- 播放 ---------- */
-const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),MK=n=>Object.assign(market(`market-${n}.webp`),{n}),MAKE=[W=>ranges(W,0),W=>ranges(W,1),W=>ranges(W,2),scroll,MK(1),MK(3),MK(9),MK(10),meadow,forest,sea],cards=[...pick.querySelectorAll('button')];
+const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),MK=n=>Object.assign(market(`market-${n}.webp`),{n}),MAKE=[W=>ranges(W,0),W=>ranges(W,1),W=>ranges(W,2),scroll,MK(1),MK(3),MK(9),MK(10),meadow,forest,sea],cards=[...pick.querySelectorAll('.cards button')];
 const seek=$('seek');let drag=false;
+/* 播放長度：場景一律以 0–120 的「場景時間」t 繪製；90 秒就是走快一點，內容不變 */
+let dur=90;try{dur=localStorage.getItem('restLen')==='120'?120:90}catch{}
+const rate=()=>LEN/dur;
 let now=0,scene=null,t=0,run=false,on=false,last=0,wide=0,scale=1,lock=null,timer=0;
 const build=()=>{const w=innerWidth,h=innerHeight,k=min(devicePixelRatio||1,2,Math.sqrt(2.6e6/(w*h)));view.width=Math.round(w*k);view.height=Math.round(h*k);scale=view.height/H;const W=Math.round(view.width/scale);if(W!==wide||!scene){wide=W;scene=MAKE[now](W)}paint()};
 const paint=()=>{cx.setTransform(scale,0,0,scale,0,0);cx.globalAlpha=1;scene(cx,t)};
 const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
 const show=()=>{body.classList.remove('idle');clearTimeout(timer);if(on&&run&&t<LEN)timer=setTimeout(()=>body.classList.add('idle'),2600)};
-const state=()=>{const s=max(0,Math.ceil(LEN-t)),x=floor(s/60)+':'+String(s%60).padStart(2,'0');if($('left').textContent!==x)$('left').textContent=x;if(!drag)seek.value=min(LEN,t);seek.style.setProperty('--at',min(100,t/LEN*100)+'%');$('hello').classList.toggle('on',on&&t>.6&&t<9);$('bye').classList.toggle('on',on&&t>=LEN)};
+const state=()=>{const s=max(0,Math.ceil((LEN-t)/rate())),x=floor(s/60)+':'+String(s%60).padStart(2,'0');if($('left').textContent!==x)$('left').textContent=x;if(!drag)seek.value=min(LEN,t);seek.style.setProperty('--at',min(100,t/LEN*100)+'%');$('hello').classList.toggle('on',on&&t>.6&&t<9*rate());$('bye').classList.toggle('on',on&&t>=LEN)};
 /* 音樂：畫面編號 → 檔案。跟著畫面的時間走，暫停、拖拉都同步；作曲程式在 music/ */
 const AUDIO='rest-audio/',PIANO='weiguang-piano.mp3',CHINA='chunshui.mp3',SONGS={0:PIANO,1:PIANO,2:PIANO,3:CHINA,4:CHINA,5:'xingzhou.mp3',6:'moxiang.mp3',7:'moxiang.mp3',8:PIANO,9:PIANO,10:'wanfeng.mp3'},song=new Audio();song.preload='auto';let want=true,playing='';
 /* 先整首載入，拖拉時才跳得準 */
-const READY={};(async()=>{for(const f of new Set(Object.values(SONGS)))try{const r=await fetch(AUDIO+f);if(r.ok)READY[f]=URL.createObjectURL(await r.blob())}catch{}})();
-const sound=()=>{const f=SONGS[now];$('music').hidden=!on||!f;const[a,b]=$('music').children;a.hidden=!want;b.hidden=want;
- if(!f||!on||!run||drag||!want||t>126){song.pause();return}
- const src=READY[f]||AUDIO+f;if(playing!==src){playing=src;song.src=src}if(abs(song.currentTime-t)>.3)song.currentTime=t;song.play().catch(()=>{})};
+const READY={};const load=async()=>{const d=dur;for(const o of new Set(Object.values(SONGS))){const f=d===90?o.replace('.mp3','-90.mp3'):o;if(d!==dur)return;if(!READY[f])try{const r=await fetch(AUDIO+f);if(r.ok)READY[f]=URL.createObjectURL(await r.blob())}catch{}}};
+const lens=[...document.querySelectorAll('.len button')],setLen=v=>{dur=v;$('t90').hidden=v!==90;$('t120').hidden=v===90;lens.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===v));try{localStorage.setItem('restLen',v)}catch{}load()};
+lens.forEach(b=>b.addEventListener('click',()=>setLen(+b.dataset.s)));setLen(dur);
+const sound=()=>{const f=SONGS[now]&&(dur===90?SONGS[now].replace('.mp3','-90.mp3'):SONGS[now]),at=t/rate();$('music').hidden=!on||!f;const[a,b]=$('music').children;a.hidden=!want;b.hidden=want;
+ if(!f||!on||!run||drag||!want||at>dur+6){song.pause();return}
+ const src=READY[f]||AUDIO+f;if(playing!==src){playing=src;song.src=src}if(abs(song.currentTime-at)>.3)song.currentTime=at;song.play().catch(()=>{})};
 $('music').addEventListener('click',()=>{want=!want;sound();document.activeElement?.blur()});
 const hold=v=>{run=v;const[a,b]=$('hold').children;a.hidden=!v;b.hidden=v;last=performance.now();show();sound()};
 const start=i=>{now=i;body.classList.toggle('pale',i===3||!!MAKE[i].n);body.classList.toggle('silk',!!MAKE[i].n);scene=null;t=0;on=true;pick.hidden=true;bar.hidden=false;build();hold(true);state();awake();document.activeElement?.blur()};
 const menu=()=>{on=false;run=false;sound();clearTimeout(timer);body.classList.remove('idle');pick.hidden=false;bar.hidden=true;state();lock?.release?.().catch(()=>{});lock=null};
 /* 依真實時間走：就算中途切到別的視窗，回來時仍然是正確的剩餘時間 */
-const loop=n=>{if(on&&run&&drag)last=n;else if(on&&run){const was=t;t+=max(0,n-last)/1000;last=n;paint();state();if(was<LEN&&t>=LEN)show()}requestAnimationFrame(loop)};
+const loop=n=>{if(on&&run&&drag)last=n;else if(on&&run){const was=t;t+=max(0,n-last)/1000*rate();last=n;paint();state();if(was<LEN&&t>=LEN)show()}requestAnimationFrame(loop)};
 cards.forEach((b,i)=>b.addEventListener('click',()=>start(i)));
 $('hold').addEventListener('click',()=>hold(!run));$('again').addEventListener('click',()=>start(now));$('next').addEventListener('click',()=>start((now+1)%MAKE.length));$('menu2').addEventListener('click',menu);
 const root=document.documentElement;if(root.requestFullscreen)$('full').addEventListener('click',()=>{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{});document.activeElement?.blur()});else $('full').hidden=true;

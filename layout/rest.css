@@ -32,3 +32,6 @@ html,body.rest{height:100%;overflow:hidden;background:#cfe6ea}
 .rest.pale .note{color:#0f3842;text-shadow:0 0 14px #fff,0 0 30px #fff}
 .rest.silk .note{color:#2e2a20;text-shadow:0 0 6px #f6f0de,0 0 16px #f6f0de,0 0 30px #f6f0de,0 0 48px #f6f0de}
 .rest .cards small{display:block;font-size:16px;font-weight:400;line-height:1.4;letter-spacing:.1em}
+.rest .len{display:flex;gap:4px;margin-top:10px;padding:4px;border-radius:26px;background:#cfe5e9}
+.rest .len button{min-height:44px;padding:0 24px;border:0;border-radius:22px;background:none;color:inherit;font:500 18px/1 var(--sans);cursor:pointer}
+.rest .len button[aria-pressed=true]{background:#1f6b5c;color:#fff}
