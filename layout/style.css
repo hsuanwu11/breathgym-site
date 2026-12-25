@@ -202,3 +202,6 @@ summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none
 @media(max-width:350px){.duo{--o:10px}.duo span{letter-spacing:.01em;margin-right:-.01em}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media print{header,footer,.toc,.up,.mast .edge{display:none}.mast{background:none;color:#000;padding:0}.sheet{box-shadow:none;margin:0;width:auto}}
+/* 版權文字是休息畫面的隱密入口：外觀和一般文字一樣，手指點得到的範圍加大 */
+footer .copy a{display:inline-block;height:auto;min-height:0;margin:-10px 0;padding:10px 14px;border:0;border-radius:0;background:none;color:inherit;letter-spacing:inherit;line-height:inherit;cursor:default}
+footer .copy a:hover{background:none}
