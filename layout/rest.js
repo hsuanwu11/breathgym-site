@@ -51,7 +51,7 @@ function plant(c,p,t){
 /* 前景植物：陸續發芽，讓每隔幾秒就有新的東西 */
 function garden(W,seed,n,yf,hs,kinds,first=1,last=88){
  const r=rng(seed),order=[...Array(n).keys()].sort(()=>r()-.5);
- return order.map((o,i)=>{const[kind,col]=kinds[floor(r()*kinds.length*.999)],u=(i+.5+(r()-.5)*.7)/n,x=u*W,edge=abs(u-.5)*2,s=.8+r()*.45,h=lerp(hs[0],hs[1],.25*r()+.75*edge**1.3*(.6+.4*r()));
+ return order.map((o,i)=>{const[kind,col]=kinds[floor(r()*kinds.length*.999)],u=(i+.5+(r()-.5)*.7)/n,x=u*W,edge=abs(u-.5)*2,s=(.8+r()*.45)*.7,h=lerp(hs[0],hs[1],.25*r()+.75*edge**1.3*(.6+.4*r()));
   return{x,y:yf(x)+30,h:h*(kind==='lav'?.8:1),s,t0:first+(last-first)*o/(n-1||1),kind,col,r:s*(kind==='tulip'?40:kind==='daisy'?42:50),lean:(r()-.5)*.28,n:3+floor(r()*3),side:floor(r()*2),stem:r()<.5?'#4a9470':'#3d8468'}}).sort((a,b)=>b.h-a.h);
 }
 function grass(W,seed,rows,xa=-10,xb=W+10){
@@ -95,7 +95,7 @@ function meadow(W){
  const field=new Path2D();field.moveTo(-20,H);for(let x=-20;x<=W+20;x+=14)field.lineTo(x,g0(x));field.lineTo(W+20,H);
  const tufts=grass(W,5,[[g0,14,34,7,'#a4d88c','#7cc083'],[g1,50,105,10,'#86c97f','#4f9f72'],[g2,60,130,10,'#5bae78','#2f7f66']]);
  const [roots]=grass(W,3,[[()=>825,18,36,5,'#9dd38a','#79bf80']],tx-78,tx+80);
- const fl=garden(W,small?7:4,small?9:20,x=>g2(x)-6,[130,390],[['cosmos','pink'],['cosmos','lilac'],['daisy','white'],['anemone','blue'],['tulip','rose'],['tulip','lemon'],['lav'],['lav'],['cosmos','pink'],['daisy','white']]);
+ const fl=garden(W,small?7:4,small?9:20,x=>g2(x)-6,[150,300],[['cosmos','pink'],['cosmos','lilac'],['daisy','white'],['anemone','blue'],['tulip','rose'],['tulip','lemon'],['lav'],['lav'],['cosmos','pink'],['daisy','white']]);
  const seeds=[...Array(26)].map(()=>({x:r(),y:.45+r()*.4,t0:62+r()*50,v:14+r()*16,k:r()*99}));
  return(c,t)=>{
   c.fillStyle=grad(c,0,760,...pal(sky,t));c.fillRect(0,0,W,H);
@@ -142,7 +142,10 @@ function forest(W){
  const shrubs=[...Array(small?10:26)].map(()=>{const y=628+r()**1.6*110;return{x:r()*W,y,s:(60+(y-610)*.75)*(.8+r()*.4),im:puff[floor(r()*3)]}}).filter(b=>off(b.x,b.y,1.4)&&off(b.x-b.s*.9,b.y,1)&&off(b.x+b.s*.9,b.y,1)).sort((a,b)=>a.y-b.y);
  const grow=[],m=small?16:44;for(let i=0;i<m;i++){const y=lerp(860,1015,r()**.7),x=r()*W,z=.45+(y-860)/155*.75;if(off(x,min(y,H),1.02))grow.push({f:clover,x,y,h:(46+r()*70)*z,r:(30+r()*16)*z,l:(r()-.5)*.35,k:floor(r()*3),t0:2+(i*17%m)/m*92})}
  const caps=[['#f3b9c9','#df8fa8'],['#f8dfe4','#ecb6c5'],['#c9d3f3','#9fb0e2']];
- (small?[[.1,985,120],[.22,1000,76],[.9,975,100]]:[[.07,962,128],[.115,985,84],[.045,992,64],[.245,905,62],[.27,915,42],[.9,975,136],[.945,990,88],[.862,994,66],[.7,900,46]]).forEach(([x,y,s],i,a)=>grow.push({f:shroom,x:x*W,y,s,l:(r()-.5)*.22,c:caps[i%3],t0:5+(i*4%a.length)*(74/a.length)}));grow.sort((a,b)=>a.y-b.y);
+ (small?[[.1,985,120],[.22,1000,76],[.9,975,100]]:[[.07,962,128],[.115,985,84],[.045,992,64],[.245,905,62],[.27,915,42],[.9,975,136],[.945,990,88],[.862,994,66],[.79,900,46]]).forEach(([x,y,s],i,a)=>grow.push({f:shroom,x:x*W,y,s:s*.7,l:(r()-.5)*.22,c:caps[i%3],t0:5+(i*4%a.length)*(74/a.length)}));
+ /* 酢漿草不擋在蘑菇前面 */
+ const sh=grow.filter(p=>p.f===shroom);for(let i=grow.length;i--;){const p=grow[i];if(p.f===clover&&sh.some(q=>p.y>=q.y&&abs(p.x-q.x)<q.s*.6+p.r*1.6&&p.y-p.h<q.y+10))grow.splice(i,1)}
+ grow.sort((a,b)=>a.y-b.y);
  const motes=[...Array(60)].map((_,i)=>({x:r(),y:.25+r()*.65,k:r()*99,s:1.6+r()*2.8,big:i%3===0,t0:60+r()*45}));
  const fall=[...Array(15)].map((_,i)=>({t0:4+i*7.6+r()*3,x:.12+r()*.76,y0:120+r()*120,y1:700+r()*240,k:i*7+3,s:.7+r()*.6}));
  const boats=[8,30,52,74,96].map((a,i)=>({a,u:rough(i,3)*.55,k:i})),xy=(u,p)=>{const y=Y0+p*(H-Y0);return[mid(y)+u*half(y),y]};
@@ -355,7 +358,7 @@ const market=file=>W=>{const im=pic(file);let seen=null;
 /* ---------- 播放 ---------- */
 const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),PIANO='weiguang-piano.mp3',CHINA='chunshui.mp3',O=Object.assign,MK=(n,song)=>O(market(`market-${n}.webp`),{n,song,pale:1}),
 /* song 音樂、th 縮圖的時間、pale 淺底深字；S 場景時間總長、d 實際秒數（只有合輯不跟著 90 秒／2 分鐘切換；比 2 分鐘版快 20%） */
-MAKE=[O(W=>ranges(W,0),{song:PIANO,th:19}),O(W=>ranges(W,1),{song:PIANO,th:19}),O(W=>ranges(W,2),{song:PIANO,th:19}),O(W=>ranges(W,0,3),{song:'weiguang-long.mp3',th:43,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,CHINA),MK(3,'xingzhou.mp3'),MK(9,'moxiang.mp3'),MK(10,'moxiang.mp3'),O(meadow,{song:'nuanyang.mp3',th:112}),O(forest,{song:'nuanyang.mp3',th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
+MAKE=[O(W=>ranges(W,0),{song:PIANO,th:19}),O(W=>ranges(W,1),{song:PIANO,th:19}),O(W=>ranges(W,2),{song:PIANO,th:19}),O(W=>ranges(W,0,3),{song:'weiguang-long.mp3',th:43,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,CHINA),MK(3,'xingzhou.mp3'),MK(9,'moxiang.mp3'),MK(10,'moxiang.mp3'),O(meadow,{song:PIANO,th:112}),O(forest,{song:'nuanyang.mp3',th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
 const seek=$('seek');let drag=false;
 /* 播放長度：場景一律以 0–120 的「場景時間」t 繪製；90 秒就是走快一點，內容不變 */
 let dur=90;try{dur=localStorage.getItem('restLen')==='120'?120:90}catch{}
