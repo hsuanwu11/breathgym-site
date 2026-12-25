@@ -56,3 +56,7 @@ html,body.rest{height:100%;overflow:hidden;background:#cfe6ea}
 .rest #play:hover{background:#fff}.rest #play[hidden]{display:none}.rest #play svg{width:52px;height:52px;fill:currentColor}
 /* 第二句：第一句淡出之後才出現 */
 .rest #also h2{margin:0;line-height:1.55;word-break:keep-all;text-wrap:balance}
+/* 開頭兩句放大，小字也要容易看（Tina 2026-12-26） */
+.rest :is(#hello,#also){top:12%}
+.rest :is(#hello h1,#also h2){font-size:clamp(31px,5vw,94px)}
+.rest :is(#hello,#also) p{margin:.35em 0 0;font-size:clamp(25px,3.5vw,66px)}
