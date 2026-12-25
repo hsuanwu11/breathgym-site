@@ -286,8 +286,8 @@ function ranges(W,set,parts=1){
  const veils=[...Array(9)].map((_,i)=>({i:i%(n-1),x:r(),w:520+r()*520,h:34+r()*34,v:(12+r()*13)*(i%2?1:-1),a:.2+r()*.2,k:i*9}));
  const field=[...Array(small?70:170)].map(()=>({x:r()*W,y:r()**1.15*500,s:.8+r()**2*1.9,k:r()*999,v:.8+r()*1.5,t0:r()*7-2}));
  const puff=spr(512,128,c=>{c.scale(256,64);c.translate(1,1);const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(240,250,250,.9)');g.addColorStop(.5,'rgba(240,250,250,.38)');g.addColorStop(1,'rgba(240,250,250,0)');c.fillStyle=g;c.fillRect(-1,-1,2,2)});
- /* 一次播放出現四個星座；間隔刻意不相等，不形成固定節拍 */
- const show=[...Array(parts).keys()].flatMap(z=>[[small?8:2.5,small?21:24,.17,235],[24,28,.7,225],[49.5,24,.4,220],[71,28,.76,235]].map(([at,dur,x,y],i)=>{const k=(set+z)*4+i;return{at:at+z*GAP,dur,name:names[k],...sign(k,W*(small?.5:x),small?250:y,small?W*.7:430,small?260:275)}}));
+ /* 一次播放出現四個星座；間隔刻意不相等，不形成固定節拍。第一個等開頭文字完全消失後才出現（Tina 2026-12-25） */
+ const show=[...Array(parts).keys()].flatMap(z=>(z?[[2.5,24,.17,235],[24,28,.7,225],[49.5,24,.4,220],[71,28,.76,235]]:[[16.8,23.2,.17,235],[37.6,21,.7,225],[56,23.6,.4,220],[77,25,.76,235]]).map(([at,dur,x,y],i)=>{const k=(set+z)*4+i;return{at:at+z*GAP,dur,name:names[k],...sign(k,W*(small?.5:x),small?250:y,small?W*.7:430,small?260:275)}}));
  return(c,t)=>{
   const T=t>S-52?t-S+120:min(t,68),day=sm(66,119,T),warm=sm(78,120,T),dark=1-sm(88,113,T);
   c.fillStyle=grad(c,0,720,...pal([[0,'#042731','#083f4c','#12687a'],[68,'#073442','#0f5767','#2f8593'],[94,'#1f7183','#4fa3b0','#a6d6d6'],[120,'#5fb0bf','#a9dce0','#f4faee']],T));c.fillRect(0,0,W,H);
@@ -459,7 +459,7 @@ function shapes(W){
 /* ---------- 播放 ---------- */
 const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),PIANO='weiguang-piano.mp3',CHINA='chunshui.mp3',O=Object.assign,MK=(n,song,z)=>O(market(`market-${n}.webp`,z),{n,song,pale:1}),
 /* song 音樂、th 縮圖的時間、pale 淺底深字；S 場景時間總長、d 實際秒數（只有合輯不跟著 90 秒／2 分鐘切換；比 2 分鐘版快 20%） */
-MAKE=[O(W=>ranges(W,0),{song:'beijixing.mp3',th:19}),O(W=>ranges(W,1),{song:'xinghai.mp3',th:19}),O(W=>ranges(W,2),{song:PIANO,th:19}),O(W=>ranges(W,0,3),{song:'weiguang-long.mp3',th:43,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(shapes,{song:'tiaotiao.mp3',th:36,pale:1}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,'bianhe.mp3',1.25),MK(3,'guizhou.mp3',1.25),MK('c','xingzhou.mp3'),O(meadow,{song:PIANO,th:112}),O(forest,{song:'nuanyang.mp3',th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
+MAKE=[O(W=>ranges(W,0),{song:'beijixing.mp3',th:32}),O(W=>ranges(W,1),{song:PIANO,th:32}),O(W=>ranges(W,2),{song:PIANO,th:32}),O(W=>ranges(W,0,3),{song:'weiguang-long.mp3',th:49,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(shapes,{song:'tiaotiao.mp3',th:36,pale:1}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,'bianhe.mp3',1.25),MK(3,'guizhou.mp3',1.25),MK('c','xingzhou.mp3'),O(meadow,{song:PIANO,th:112}),O(forest,{song:'nuanyang.mp3',th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
 const seek=$('seek');let drag=false;
 /* 播放長度：場景一律以 0–120 的「場景時間」t 繪製；90 秒就是走快一點，內容不變 */
 let dur=90;try{dur=localStorage.getItem('restLen')==='120'?120:90}catch{}
