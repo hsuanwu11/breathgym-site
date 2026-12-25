@@ -44,3 +44,4 @@ html,body.rest{height:100%;overflow:hidden;background:#cfe6ea}
 /* 播放列：「選畫面」每次都會用到，放最右邊、唯一有底色（Tina 2026-12-25） */
 .rest .bar #menu2{background:#1f6b5c;color:#fff;font-weight:600;padding:0 22px;margin-left:6px}
 .rest .bar #menu2:hover{background:#175347}
+@media(max-width:640px){.rest .bar #menu2{margin-left:auto}}
