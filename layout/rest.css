@@ -51,3 +51,6 @@ html,body.rest{height:100%;overflow:hidden;background:#cfe6ea}
 .rest .bar #menu2:hover{background:#175347}
 @media(max-width:860px){.rest .bar{gap:8px;padding:10px 12px 12px}.rest .bar :is(button,a){width:76px}.rest .bar #menu2{width:92px;margin-left:8px}}
 @media(max-width:700px){.rest .bar{grid-template-columns:repeat(4,1fr);width:calc(100% - 24px);max-width:400px}.rest .bar :is(button,a),.rest .bar #menu2{width:auto;height:64px;margin:0;font-size:16px}}
+/* 選好畫面後，中間的播放鍵 */
+.rest #play{position:fixed;inset:0;margin:auto;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:136px;height:136px;padding:0;border:0;border-radius:50%;background:#ffffffeb;color:#1f6b5c;font:600 20px/1 var(--sans);letter-spacing:.1em;text-indent:.1em;box-shadow:0 10px 36px #0f384240;cursor:pointer}
+.rest #play:hover{background:#fff}.rest #play[hidden]{display:none}.rest #play svg{width:52px;height:52px;fill:currentColor}
