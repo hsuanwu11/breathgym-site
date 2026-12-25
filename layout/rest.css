@@ -41,3 +41,6 @@ html,body.rest{height:100%;overflow:hidden;background:#cfe6ea}
 .rest .len button[aria-pressed=true]{color:#0f3842;font-weight:600;text-decoration:underline;text-underline-offset:6px}
 @media(max-width:1000px){.rest .pickhead{width:min(680px,100%)}}
 @media(max-width:640px){.rest .pickhead{grid-template-columns:1fr auto;width:min(300px,100%)}.rest .pickhead h1{grid-area:2/1/3/3;margin-top:10px}.rest .len button{padding:0 7px}}
+/* 播放列：「選畫面」每次都會用到，放最左邊、唯一有底色（Tina 2026-12-25） */
+.rest .bar #menu2{background:#1f6b5c;color:#fff;font-weight:600;padding:0 22px;margin-right:6px}
+.rest .bar #menu2:hover{background:#175347}
