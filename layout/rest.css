@@ -41,7 +41,13 @@ html,body.rest{height:100%;overflow:hidden;background:#cfe6ea}
 .rest .len button[aria-pressed=true]{color:#0f3842;font-weight:600;text-decoration:underline;text-underline-offset:6px}
 @media(max-width:1000px){.rest .pickhead{width:min(680px,100%)}}
 @media(max-width:640px){.rest .pickhead{grid-template-columns:1fr auto;width:min(300px,100%)}.rest .pickhead h1{grid-area:2/1/3/3;margin-top:10px}.rest .len button{padding:0 7px}}
-/* 播放列：「選畫面」每次都會用到，放最右邊、唯一有底色（Tina 2026-12-25） */
-.rest .bar #menu2{background:#1f6b5c;color:#fff;font-weight:600;padding:0 22px;margin-left:6px}
+/* 播放列（Tina 2026-12-25：全是文字、間隔又小，很難讀也很難按）：每顆按鈕都有圖示、自己的底色和間隔；「選畫面」最常用，放最右邊、唯一深綠底 */
+.rest .bar{display:grid;grid-template-columns:repeat(7,auto);gap:12px;padding:12px 18px 16px;border-radius:26px;background:#ffffffe6}
+.rest .time{grid-column:1/-1;min-width:0;display:flex;align-items:center;gap:6px}.rest .time #seek{flex:1}
+.rest .bar :is(button,a){width:88px;height:72px;padding:0;border-radius:18px;background:#e3eff1;font-size:16px}
+.rest .bar :is(button:not(:has(span)),a,button span){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.rest .bar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rest .bar svg.f{fill:currentColor;stroke:none}
+.rest .bar #menu2{grid-column:-2;width:112px;margin-left:16px;background:#1f6b5c;color:#fff;font-weight:600;font-size:18px}
 .rest .bar #menu2:hover{background:#175347}
-@media(max-width:640px){.rest .bar #menu2{margin-left:auto}}
+@media(max-width:860px){.rest .bar{gap:8px;padding:10px 12px 12px}.rest .bar :is(button,a){width:76px}.rest .bar #menu2{width:92px;margin-left:8px}}
+@media(max-width:700px){.rest .bar{grid-template-columns:repeat(4,1fr);width:calc(100% - 24px);max-width:400px}.rest .bar :is(button,a),.rest .bar #menu2{width:auto;height:64px;margin:0;font-size:16px}}

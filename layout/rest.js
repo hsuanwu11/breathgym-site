@@ -377,12 +377,13 @@ function scroll(W){
 /* ---------- 六：市集長卷（清院本清明上河圖，1736，國立故宮博物院藏，公有領域） ----------
    照原畫從右邊開始看，慢慢往左走。編號 1–10 是原畫由右到左的順序；只放人少的 1、3、9、10，頁面上稱為市集長卷一、二、三、四；10 的左端已裁掉落款與印章；人多的 2、4–8 已拿掉（Tina 2026-12-24），圖檔保留在 layout/rest-img-off/，不會放上網站 */
 const PICS={},IMG='rest-img/',pic=f=>PICS[f]||(PICS[f]=Object.assign(new Image(),{src:IMG+f}));
-const market=file=>W=>{const im=pic(file);let seen=null;
+/* z 放大倍數：放大後畫走得比較快，也看得更清楚（Tina 2026-12-25：四集改三集、跑快一點） */
+const market=(file,z=1)=>W=>{const im=pic(file);let seen=null;
  return(c,t)=>{
   c.fillStyle='#ece6d3';c.fillRect(0,0,W,H);if(!im.complete||!im.naturalWidth){im.onload=()=>{if(on||!pick.hidden)paint()};return}
   if(seen===null)seen=t<20?t:-20;
-  const w=im.naturalWidth/im.naturalHeight*H,u=min(1,t/LEN),x=(w-W)*(1-u);
-  c.imageSmoothingQuality='high';c.drawImage(im,-x,0,w,H);
+  const w=im.naturalWidth/im.naturalHeight*H*z,u=min(1,t/LEN),x=(w-W)*(1-u);
+  c.imageSmoothingQuality='high';c.drawImage(im,-x,-(z-1)*H*lerp(.8,.45,sm(0,1,u)),w,H*z);
   /* 開頭：從右邊慢慢浮現 */
   const e=lerp(1.02,-.5,sm(-10,9,t-max(0,seen)))*W;if(e>-W*.45){const g=c.createLinearGradient(e,0,e+W*.42,0);g.addColorStop(0,'rgba(236,230,211,1)');g.addColorStop(.45,'rgba(236,230,211,.72)');g.addColorStop(1,'rgba(236,230,211,0)');c.fillStyle=g;c.fillRect(0,0,max(0,e+W*.42),H)}
  }};
@@ -456,9 +457,9 @@ function shapes(W){
 }
 
 /* ---------- 播放 ---------- */
-const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),PIANO='weiguang-piano.mp3',CHINA='chunshui.mp3',O=Object.assign,MK=(n,song)=>O(market(`market-${n}.webp`),{n,song,pale:1}),
+const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),PIANO='weiguang-piano.mp3',CHINA='chunshui.mp3',O=Object.assign,MK=(n,song,z)=>O(market(`market-${n}.webp`,z),{n,song,pale:1}),
 /* song 音樂、th 縮圖的時間、pale 淺底深字；S 場景時間總長、d 實際秒數（只有合輯不跟著 90 秒／2 分鐘切換；比 2 分鐘版快 20%） */
-MAKE=[O(W=>ranges(W,0),{song:'beijixing.mp3',th:19}),O(W=>ranges(W,1),{song:PIANO,th:19}),O(W=>ranges(W,2),{song:PIANO,th:19}),O(W=>ranges(W,0,3),{song:'weiguang-long.mp3',th:43,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(shapes,{song:'tiaotiao.mp3',th:36,pale:1}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,'bianhe.mp3'),MK(3,'guizhou.mp3'),MK(9,'moxiang.mp3'),MK(10,'xingzhou.mp3'),O(meadow,{song:PIANO,th:112}),O(forest,{song:'nuanyang.mp3',th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
+MAKE=[O(W=>ranges(W,0),{song:'beijixing.mp3',th:19}),O(W=>ranges(W,1),{song:PIANO,th:19}),O(W=>ranges(W,2),{song:PIANO,th:19}),O(W=>ranges(W,0,3),{song:'weiguang-long.mp3',th:43,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(shapes,{song:'tiaotiao.mp3',th:36,pale:1}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,'bianhe.mp3',1.25),MK(3,'guizhou.mp3',1.25),MK('c','xingzhou.mp3'),O(meadow,{song:PIANO,th:112}),O(forest,{song:'nuanyang.mp3',th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
 const seek=$('seek');let drag=false;
 /* 播放長度：場景一律以 0–120 的「場景時間」t 繪製；90 秒就是走快一點，內容不變 */
 let dur=90;try{dur=localStorage.getItem('restLen')==='120'?120:90}catch{}
