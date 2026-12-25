@@ -225,7 +225,7 @@ function sea(W){
   const s=pal(sky,t),w=pal(wat,t),dusk=sm(25,72,t),night=sm(72,120,t),sy=lerp(265,HZ+75,min(1,t/84));
   c.fillStyle=grad(c,0,HZ,...s);c.fillRect(0,0,W,HZ+2);
   for(const q of stars){const a=sm(q.t0,q.t0+9,t);if(a<=0)continue;c.globalAlpha=a*(.72+.28*N(t*.9,q.k));c.fillStyle='#fff';c.beginPath();c.arc(q.x,q.y,q.s,0,7);c.fill()}c.globalAlpha=1;
-  const ma=sm(64,98,t);if(ma>0){const mx=W*(small?.16:.16),my=165;glow(c,mx,my,170,'#e8ecff',.4*ma);c.globalAlpha=ma;c.fillStyle='#fbfbf0';c.beginPath();c.arc(mx,my,34,.7-PI/2,.7+PI/2);c.ellipse(mx,my,19,34,.7,PI/2,-PI/2,true);c.fill();c.globalAlpha=1}
+  const ma=sm(64,98,t);if(ma>0){const mx=W*.09,my=165;glow(c,mx,my,170,'#e8ecff',.4*ma);c.globalAlpha=ma;c.fillStyle='#fbfbf0';c.beginPath();c.arc(mx,my,34,.7-PI/2,.7+PI/2);c.ellipse(mx,my,19,34,.7,PI/2,-PI/2,true);c.fill();c.globalAlpha=1}
   glow(c,sx,min(sy,HZ+20),lerp(380,560,dusk),mix('#fffbe8','#ffd3df',dusk),.8*(1-night*.75));
   c.fillStyle=mix('#fffef4','#fff0ee',dusk);if(sy<HZ+60){c.beginPath();c.arc(sx,sy,46,0,7);c.fill()}
   for(const k of clouds){const ww=900*k.s*(small?.8:1.25),x=((k.x*(W+ww)+t*k.v)%(W+ww))-ww;[1-dusk,dusk*(1-night*.85),night*.8].forEach((b,j)=>{if(b>.01){c.globalAlpha=b*k.a;c.drawImage(sets[j],x,k.y,ww,130*k.s)}})}c.globalAlpha=1;
