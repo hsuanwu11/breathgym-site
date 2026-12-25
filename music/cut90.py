@@ -1,4 +1,5 @@
 """把 2 分鐘的音樂做成 90 秒版：不加快，只拿掉一段重複的旋律，在小節線上接起來。
+〈春水〉的兩個檔案 2026-12-25 依 Tina 再調小 15%，重做時記得一起調。
 執行：python3 music/cut90.py（讀寫 layout/rest-audio/）"""
 import subprocess
 

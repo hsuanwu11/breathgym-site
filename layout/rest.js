@@ -390,8 +390,8 @@ const market=file=>W=>{const im=pic(file);let seen=null;
 /* ---------- 形狀漫步：下方是矮矮的波紋，圓形和其他形狀在上面慢慢彈跳（Tina 2026-12-25：不要像星空的顏色、不用具體）。
    有的從左跳到右，有的從上一層一層跳下來。每一跳的高度、時間都不同，好幾個同時在動，不會形成呼吸的節拍 ---------- */
 function shapes(W){
- const r=rng(2207),n=4,small=W<800,G=22,COL=['#f0a868','#ec9288','#f3cb74','#86c2ad','#8db7de','#b49ed3'],BG=[[0,'#fdf5e6','#fbe0cf'],[42,'#f7f5e6','#d9ecdf'],[82,'#eef3f8','#dcdcf0'],[120,'#fdf3ea','#f8dcd8']],WV=[[0,'#f4c6ae','#8c8fc0'],[42,'#f1cba0','#7fa6b8'],[82,'#c9bfe2','#7f90c4'],[120,'#f3bdb0','#a08fc0']];
- const L=[...Array(n)].map((_,i)=>{const u=i/(n-1);return{u,y:lerp(715,915,u),a:lerp(15,27,u),k:2*PI/(lerp(620,1050,u)*(.92+r()*.16)),v:lerp(14,34,u),q:r()*9,q2:r()*9,s:i*17}});
+ const r=rng(2207),n=4,small=W<800,G=6.7,/* 低彩度的燕麥、鼠尾草綠、霧藍、灰玫瑰 */COL=['#d3a092','#9fb594','#dcc394','#9bb3c5','#b5a2b8','#c9b7a0'],BG=[[0,'#f6f2e9','#e6e6d8'],[44,'#eff2ea','#d6e1d6'],[80,'#eaf2f7','#d0e2ef'],[101,'#f3eff7','#e0daee'],[120,'#fbf3ea','#f4e2d6']],WV=[[0,'#ccd2bb','#83978a'],[44,'#b9cbbb','#6f8d8b'],[80,'#b1cbdd','#6b92b0'],[101,'#cbbfdc','#8788b2'],[120,'#e9cdba','#a58fae']];
+ const L=[...Array(n)].map((_,i)=>{const u=i/(n-1);return{u,y:lerp(715,915,u),a:lerp(15,27,u),k:2*PI/(lerp(620,1050,u)*(.92+r()*.16)),v:lerp(9,22,u),q:r()*9,q2:r()*9,s:i*17}});
  const surf=(l,x,t)=>l.y+N(t*.06,l.s+5)*7-l.a*(1+.3*N(t*.045,l.s))*(sin((x-t*l.v)*l.k+l.q+N(x*.0011-t*.02,l.s+9)*.8)*.75+sin((x-t*l.v*1.45)*l.k*1.83+l.q2)*.28);
  /* 形狀：foot 底部離中心多遠、turn 每一跳轉幾度剛好又站平 */
  const K=[{foot:1,turn:0,d:'M1 0A1 1 0 1 1-1 0A1 1 0 1 1 1 0Z'},{foot:.86,turn:PI/2,d:'M-.6-.6H.6V.6H-.6Z',j:.52},{foot:.72,turn:PI*2/3,d:'M0-.9L.78.45H-.78Z',j:.54},{foot:.5,turn:0,d:'M-.95.36A.95.95 0 0 1 .95.36Z',j:.28},{foot:1,turn:0,d:'M1 0A1 1 0 1 1-1 0A1 1 0 1 1 1 0ZM.5 0A.5.5 0 1 0-.5 0A.5.5 0 1 0 .5 0Z'},{foot:.52,turn:PI,d:'M-.55 0H.55',j:1.04},{foot:.95,turn:PI/3,d:'M0-.78L.675-.39V.39L0 .78L-.675.39V-.39Z',j:.34}].map(k=>({...k,p:new Path2D(k.d)}));
@@ -400,31 +400,31 @@ function shapes(W){
  const foot=(a,b)=>a.k.foot*a.s*size(b);
  /* 一跳：從 (x0, 第 b0 層) 到 (x1, 第 b1 層)，T 秒；高度跟時間的平方成正比，像慢動作的重力 */
  const hop=(a,T,x0,b0,x1,b1)=>{const e=a.t+T,y0=b0<0?-140:surf(L[b0],x0,a.t)-foot(a,b0),y1=b1>=n?H+170:surf(L[b1],x1,e)-foot(a,b1);a.h.push({t:a.t,T,x0,x1,y0,y1,b0:max(0,b0),b1:min(n-1,b1),z:b1,up:b0<0?null:G*T*T});if(b1<n)hits[b1].push({t:e,x:x1,m:a.s});a.t=e;return x1};
- const dx=()=>(small?70:130)+r()*(small?50:120);
- for(const[t0,b,s,x0]of[[-13,1,46],[-3,3,38],[14,2,54],[31,1,40],[45,3,50],[60,2,44],[73,1,52]]){const a=make(t0,s);let x=-90;while(x<W+90)x=hop(a,3+r()*1.7,x,b,x+dx(),b);a.end=a.t}
- for(const[t0,u,s]of[[-6,.62,36],[7,.8,50],[19,.35,42],[27,.7,34],[38,.5,56],[51,.82,40],[58,.24,46],[69,.6,38],[79,.4,48]]){const a=make(t0,s);let x=hop(a,3,W*u-20,-1,W*u,0);for(let b=0;b<n;b++){if(r()<.45)x=hop(a,2.7+r()*1.2,x,b,x+(r()-.35)*dx(),b);x=hop(a,3+r()*1.3,x,b,x+(r()-.3)*dx(),b+1)}a.end=a.t}
+ const dx=()=>(small?90:170)+r()*(small?60:150);
+ for(const[t0,b,s,x0]of[[-26,1,76],[9,3,84],[46,2,72]]){const a=make(t0,s);let x=-150;while(x<W+150)x=hop(a,5.4+r()*3.4,x,b,x+dx(),b);a.end=a.t}
+ for(const[t0,u,s]of[[-5,.62,66],[24,.3,78],[58,.72,64]]){const a=make(t0,s);let x=hop(a,5.2,W*u-30,-1,W*u,0);for(let b=0;b<n;b++)x=hop(a,5.6+r()*3,x,b,x+(r()-.35)*dx(),b+1);a.end=a.t}
  /* 最後幾個留下來，各自停在波紋上輕輕浮著 */
- (small?[[86,.24,2,40],[91,.72,3,46],[96,.5,1,34]]:[[82,.13,2,46],[86,.3,3,54],[90,.46,1,38],[93,.6,3,44],[96,.74,2,56],[99,.88,3,40]]).forEach(([t0,u,b,s])=>{const a=make(t0,s);let x=hop(a,3,W*u-150,-1,W*u-130,b);x=hop(a,3.7,x,b,W*u-38,b);x=hop(a,2.7,x,b,W*u-8,b);x=hop(a,1.6,x,b,W*u,b);a.b=b;a.x=x});
+ (small?[[84,.26,2,62],[92,.72,3,70]]:[[82,.2,2,78],[87,.52,3,88],[93,.8,2,70]]).forEach(([t0,u,b,s])=>{const a=make(t0,s);let x=hop(a,5.2,W*u-220,-1,W*u-190,b);x=hop(a,6.6,x,b,W*u-50,b);x=hop(a,4.6,x,b,W*u-9,b);x=hop(a,2.8,x,b,W*u,b);a.b=b;a.x=x});
  const big=[...Array(4)].map((_,i)=>({x:[.16,.52,.86,.7][i],y:[300,190,330,560][i],R:[190,120,230,90][i],k:i*31,c:COL[(i*2+1)%6]}));
  const draw=(c,a,x,y,b,rot,sq)=>{const s=a.s*size(b);c.save();c.translate(x,y+a.k.foot*s);c.scale(1+sq*.5,1-sq);c.translate(0,-a.k.foot*s);c.rotate(rot);c.scale(s,s);c.fillStyle=c.strokeStyle=a.c;c.lineJoin=c.lineCap='round';if(a.k.j){c.lineWidth=a.k.j;c.stroke(a.k.p)}c.fill(a.k.p,'evenodd');c.restore()};
  return(c,t)=>{const[b0,b1]=pal(BG,t),[far,near]=pal(WV,t);c.fillStyle=grad(c,0,H*.85,b0,b1);c.fillRect(0,0,W,H);
   /* 背景的大圓，很淡，慢慢飄 */
   for(const g of big){c.fillStyle=mix(b0,g.c,.13);c.beginPath();c.arc(g.x*W+N(t*.035,g.k)*90+t*.5,g.y+N(t*.03,g.k+7)*60,g.R*(small?.6:1),0,7);c.fill()}
   const now=[];for(const a of acts){if(t<a.h[0].t||t>a.end)continue;let i=a.h.length-1;while(i>0&&t<a.h[i].t)i--;const h=a.h[i],u=(t-h.t)/h.T;
-   const near0=i>0||h.up!==null?t-h.t:9,near1=h.z<n?h.t+h.T-t:9,sq=.13*(Math.exp(-((near0/.24)**2))+(u<1?Math.exp(-((near1/.16)**2)):0));
-   if(u>=1){const q=t-h.t-h.T;now.push([a.b,a,a.x,surf(L[a.b],a.x,t)-foot(a,a.b),a.b,0,.13*Math.exp(-((q/.24)**2))]);continue}
+   const near0=i>0?t-h.t:9,near1=h.z<n?h.t+h.T-t:9,sq=.1*(Math.exp(-((near0/.45)**2))+(u<1?Math.exp(-((near1/.3)**2)):0));
+   if(u>=1){const q=t-h.t-h.T;now.push([a.b,a,a.x,surf(L[a.b],a.x,t)-foot(a,a.b),a.b,0,.1*Math.exp(-((q/.45)**2))]);continue}
    const y=h.up===null?h.y0+(h.y1-h.y0)*u*u:lerp(h.y0,h.y1,u)-4*h.up*u*(1-u);now.push([h.z,a,lerp(h.x0,h.x1,u),y,lerp(h.b0,h.b1,u),a.k.turn*sm(.08,.92,u),min(.13,sq)])}
   const put=z=>{for(const o of now)if(o[0]===z)draw(c,...o.slice(1))};
-  L.forEach((l,i)=>{put(i);const live=hits[i].filter(o=>t>o.t&&t<o.t+4),p=new Path2D();p.moveTo(-20,H+20);
+  L.forEach((l,i)=>{put(i);const live=hits[i].filter(o=>t>o.t&&t<o.t+7),p=new Path2D();p.moveTo(-20,H+20);
    /* 形狀落下時，波紋輕輕凹下去再彈回來 */
-   for(let x=-20;x<=W+30;x+=12){let y=surf(l,x,t);for(const o of live){const q=t-o.t;y+=o.m*.34*Math.exp(-(((x-o.x)/(o.m*2.3))**2))*sm(0,.22,q)*Math.exp(-q*1.25)*cos(q*2.6)}p.lineTo(x,y)}
+   for(let x=-20;x<=W+30;x+=12){let y=surf(l,x,t);for(const o of live){const q=t-o.t;y+=o.m*.26*Math.exp(-(((x-o.x)/(o.m*2.3))**2))*sm(0,.5,q)*Math.exp(-q*.65)*cos(q*1.45)}p.lineTo(x,y)}
    p.lineTo(W+30,H+20);p.closePath();const col=mix(far,near,l.u);c.fillStyle=grad(c,l.y-30,l.y+170,col,mix(col,'#fff6ec',.3));c.fill(p)});put(n)};
 }
 
 /* ---------- 播放 ---------- */
 const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),PIANO='weiguang-piano.mp3',CHINA='chunshui.mp3',O=Object.assign,MK=(n,song)=>O(market(`market-${n}.webp`),{n,song,pale:1}),
 /* song 音樂、th 縮圖的時間、pale 淺底深字；S 場景時間總長、d 實際秒數（只有合輯不跟著 90 秒／2 分鐘切換；比 2 分鐘版快 20%） */
-MAKE=[O(W=>ranges(W,0),{song:'beijixing.mp3',th:19}),O(W=>ranges(W,1),{song:PIANO,th:19}),O(W=>ranges(W,2),{song:PIANO,th:19}),O(W=>ranges(W,0,3),{song:'weiguang-long.mp3',th:43,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(shapes,{song:'wanfeng.mp3',th:47,pale:1}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,'bianhe.mp3'),MK(3,'guizhou.mp3'),MK(9,'moxiang.mp3'),MK(10,'xingzhou.mp3'),O(meadow,{song:PIANO,th:112}),O(forest,{song:'nuanyang.mp3',th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
+MAKE=[O(W=>ranges(W,0),{song:'beijixing.mp3',th:19}),O(W=>ranges(W,1),{song:PIANO,th:19}),O(W=>ranges(W,2),{song:PIANO,th:19}),O(W=>ranges(W,0,3),{song:'weiguang-long.mp3',th:43,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(shapes,{song:'wanfeng.mp3',th:36,pale:1}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,'bianhe.mp3'),MK(3,'guizhou.mp3'),MK(9,'moxiang.mp3'),MK(10,'xingzhou.mp3'),O(meadow,{song:PIANO,th:112}),O(forest,{song:'nuanyang.mp3',th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
 const seek=$('seek');let drag=false;
 /* 播放長度：場景一律以 0–120 的「場景時間」t 繪製；90 秒就是走快一點，內容不變 */
 let dur=90;try{dur=localStorage.getItem('restLen')==='120'?120:90}catch{}
