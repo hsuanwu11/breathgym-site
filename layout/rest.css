@@ -31,7 +31,7 @@ html,body.rest{height:100%;overflow:hidden;background:#cfe6ea}
 .rest.pale .note{color:#0f3842;text-shadow:0 0 14px #fff,0 0 30px #fff}
 .rest.silk .note{color:#2e2a20;text-shadow:0 0 6px #f6f0de,0 0 16px #f6f0de,0 0 30px #f6f0de,0 0 48px #f6f0de}
 .rest .cards small{display:block;font-size:16px;font-weight:400;line-height:1.4;letter-spacing:.1em}
-/* 開場靜止的 4 秒：上一支的文字立刻消失，不留殘影 */
+/* 開場靜止的 3 秒：上一支的文字立刻消失，不留殘影 */
 .rest.lead #hello,.rest.lead #also,.rest.lead #bye{transition:none;opacity:0}
 /* 選畫面頁最上面一排：左邊回首頁、中間一句話、右邊是老師用的長度（小而淡，學員不用讀） */
 .rest .pickhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0 16px;width:min(1200px,100%,150vh)}
@@ -55,4 +55,4 @@ html,body.rest{height:100%;overflow:hidden;background:#cfe6ea}
 .rest #play{position:fixed;inset:0;margin:auto;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:136px;height:136px;padding:0;border:0;border-radius:50%;background:#ffffffeb;color:#1f6b5c;font:600 20px/1 var(--sans);letter-spacing:.1em;text-indent:.1em;box-shadow:0 10px 36px #0f384240;cursor:pointer}
 .rest #play:hover{background:#fff}.rest #play[hidden]{display:none}.rest #play svg{width:52px;height:52px;fill:currentColor}
 /* 第二句：第一句淡出之後才出現 */
-.rest #also p{margin:0;font-size:clamp(22px,2.5vw,38px);line-height:1.6;word-break:keep-all;text-wrap:balance}
+.rest #also h2{margin:0;line-height:1.55;word-break:keep-all;text-wrap:balance}

@@ -467,7 +467,7 @@ const end=()=>MAKE[now].S||LEN,secs=()=>MAKE[now].d||dur,rate=()=>end()/secs();
 let now=0,scene=null,t=0,run=false,on=false,last=0,wide=0,scale=1,lock=null,timer=0;
 const build=()=>{const w=innerWidth,h=innerHeight,k=min(devicePixelRatio||1,2,Math.sqrt(2.6e6/(w*h)));view.width=Math.round(w*k);view.height=Math.round(h*k);scale=view.height/H;const W=Math.round(view.width/scale);if(W!==wide||!scene){wide=W;scene=MAKE[now](W)}paint()};
 /* 開場先靜止 LEAD 秒：只有畫面，不動、沒有文字和音樂；之後畫面和音樂開始，再過 1.5 秒才出現文字（Tina 2026-12-25）。圖還沒載入就先等（最多 5 秒） */
-const LEAD=4;/* 原本 2 秒，那時播放選單還沒消失（Tina 2026-12-25 改 4 秒） */let lead=0,wait=0,cue=false,drawn=false;
+const LEAD=3;/* 按下播放後靜止幾秒（Tina 2026-12-26 指定 3 秒） */let lead=0,wait=0,cue=false,drawn=false;
 /* 選好畫面後先停著，等老師說明完、按下中間的播放鍵才開始（Tina 2026-12-25） */
 const setCue=v=>{cue=v;drawn=false;$('play').hidden=!v};
 const ready=()=>{const n=MAKE[now].n;if(!n)return true;const m=pic(`market-${n}.webp`);return m.complete&&m.naturalWidth>0};
@@ -486,7 +486,7 @@ const sound=()=>{const f=cut(MAKE[now]),at=t/rate();$('music').hidden=!on||!f;co
  const src=READY[f]||AUDIO+f;if(playing!==src){playing=src;song.src=src}if(abs(song.currentTime-at)>.3)song.currentTime=at;song.play().catch(()=>{})};
 $('music').addEventListener('click',()=>{want=!want;sound();document.activeElement?.blur()});
 const hold=v=>{run=v;const[a,b]=$('hold').children;a.hidden=!v;b.hidden=v;last=performance.now();show();sound()};
-/* iPhone、Safari 只准在點按的當下啟動聲音：先播放並立刻暫停，4 秒後才能自己開始 */
+/* iPhone、Safari 只准在點按的當下啟動聲音：先播放並立刻暫停，幾秒後才能自己開始 */
 const unlock=()=>{const f=cut(MAKE[now]);if(!f||!want)return;const src=READY[f]||AUDIO+f;if(playing!==src){playing=src;song.src=src}song.play().catch(()=>{});song.pause()};
 const start=(i,again)=>{now=i;seek.max=end();body.classList.toggle('pale',!!MAKE[i].pale);body.classList.toggle('silk',!!MAKE[i].n);scene=null;t=0;lead=0;on=true;pick.hidden=true;bar.hidden=false;build();setCue(true);hold(false);state();awake();if(again)go();else $('play').focus({preventScroll:true})};
 const go=()=>{setCue(false);lead=t>0?0:LEAD;wait=5;hold(true);if(lead)unlock();state();document.activeElement?.blur();body.classList.add('idle')};
