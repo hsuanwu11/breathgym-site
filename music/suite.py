@@ -18,7 +18,7 @@ def level(x, db, a, b):
     return x / np.sqrt((x[:, int(SR * a):int(SR * b)] ** 2).mean()) * 10 ** (db / 20)
 
 
-def finish(parts, out, title, end):
+def finish(parts, out, title, end, soft=None):
     """parts：(聲音, 高頻上限, 殘響量)"""
     dry = sum(w.lowpass(x, f) for x, f, _ in parts)
     send = sum(w.lowpass(x, f) * r for x, f, r in parts)
@@ -26,6 +26,8 @@ def finish(parts, out, title, end):
     n = np.arange(y.shape[1]) / SR
     y *= np.clip(n / .05, 0, 1) * np.cos(np.clip((n - end) / 5.6, 0, 1) * np.pi / 2) ** 2
     y = np.tanh(y / np.abs(y).max() * .95) * .7
+    if soft:  # 結尾整體調弱：soft＝(開始秒數, 剩幾成)
+        y *= 1 - (1 - soft[1]) * np.clip((n - soft[0]) / 5, 0, 1)
     p = f'/tmp/{out}.mp3'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af',
                     'volume=0dB', '-b:a', '192k', '-metadata', 'title=' + title, p], input=y.T.astype('f4').tobytes(), check=True)
@@ -127,7 +129,7 @@ def wanfeng():
     g = w.render('g', 49, [(ck(30 * 4) - .3, a - ck(30 * 4) + .5, n, 40) for n in (53, 57, 60)] + [(a - .3, 9, n, 62) for n in (41, 53, 57, 60, 64)])
     g = g / np.abs(g).max() * .15
     finish([(level(p, -20, 10, 80), 3800, .3), (level(w.lowpass(w.lowpass(e, 900), 1400), -25.5, 10, 80), 2200, .3), (level(d, -25, 10, 80), 1200, .05), (g, 1900, .4)],
-           'wanfeng', '晚風', 122.5)
+           'wanfeng', '晚風', 122.5, soft=(102, .7))
 
 
 if __name__ == '__main__':

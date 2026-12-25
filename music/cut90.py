@@ -8,7 +8,7 @@ SR = 44100
 D = 'layout/rest-audio/'
 # 檔名：(每小節秒數, 從第幾小節前, 拿到第幾小節前)
 CUT = {'weiguang-piano': (240 / 66, 10, 18), 'chunshui': (4 * 1.037, 18, 26), 'xingzhou': (180 / 76, 36, 48),
-       'moxiang': (240 / 66, 12, 20), 'wanfeng': (240 / 68.5, 10, 18), 'chenlu': (180 / 92, 36, 52)}
+       'moxiang': (240 / 66, 12, 20), 'wanfeng': (240 / 68.5, 10, 18), 'nuanyang': (240 / 68, 10, 18)}
 for f, (bar, a, b) in CUT.items():
     x = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f'{D}{f}.mp3', '-ar', str(SR), '-ac', '2', '-f', 'f32le', '-'],
                                      capture_output=True, check=True).stdout, 'f4').reshape(-1, 2)

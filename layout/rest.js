@@ -194,7 +194,7 @@ function sea(W){
   glow(c,sx,min(sy,HZ+20),lerp(380,560,dusk),mix('#fffbe8','#ffd3df',dusk),.8*(1-night*.75));
   c.fillStyle=mix('#fffef4','#fff0ee',dusk);if(sy<HZ+60){c.beginPath();c.arc(sx,sy,46,0,7);c.fill()}
   for(const k of clouds){const ww=900*k.s*(small?.8:1.25),x=((k.x*(W+ww)+t*k.v)%(W+ww))-ww;[1-dusk,dusk*(1-night*.85),night*.8].forEach((b,j)=>{if(b>.01){c.globalAlpha=b*k.a;c.drawImage(sets[j],x,k.y,ww,130*k.s)}})}c.globalAlpha=1;
-  birds(c,W,t,{at:14,dur:32,y0:400,y1:270,dir:-1,n:4,s:24,col:mix('#f7fbfb','#7a86a8',.55)});birds(c,W,t,{at:56,dur:32,y0:300,y1:430,dir:1,n:6,s:17.6,col:'#5c6796'});
+  birds(c,W,t,{at:14,dur:32,y0:400,y1:270,dir:-1,n:4,s:17,col:mix('#f7fbfb','#7a86a8',.55)});birds(c,W,t,{at:56,dur:32,y0:300,y1:430,dir:1,n:6,s:17.6,col:'#5c6796'});
   hillsS.forEach((p,i)=>{const d=max(dusk*.62,night);c.fillStyle=grad(c,HZ-120,HZ+3,mix(['#9cc3d6','#7fb0c4'][i],['#46558f','#35437b'][i],d),mix(['#bcd9e2','#9cc4d1'][i],['#6a72a8','#4a578f'][i],d));c.fill(p)});
   c.fillStyle=mix('#86b2c4','#2f3c72',max(dusk*.65,night));for(const b of blocks)c.fillRect(b.x,HZ+2-b.h,b.w,b.h);
   c.fillStyle=grad(c,HZ,960,...w);c.fillRect(0,HZ,W,H-HZ);
@@ -355,7 +355,7 @@ const market=file=>W=>{const im=pic(file);let seen=null;
 /* ---------- 播放 ---------- */
 const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),PIANO='weiguang-piano.mp3',CHINA='chunshui.mp3',O=Object.assign,MK=(n,song)=>O(market(`market-${n}.webp`),{n,song,pale:1}),
 /* song 音樂、th 縮圖的時間、pale 淺底深字；S 場景時間總長、d 實際秒數（只有合輯不跟著 90 秒／2 分鐘切換；比 2 分鐘版快 20%） */
-MAKE=[O(W=>ranges(W,0),{song:PIANO,th:19}),O(W=>ranges(W,1),{song:PIANO,th:19}),O(W=>ranges(W,2),{song:PIANO,th:19}),O(W=>ranges(W,0,3),{song:'weiguang-long.mp3',th:43,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,CHINA),MK(3,'xingzhou.mp3'),MK(9,'moxiang.mp3'),MK(10,'moxiang.mp3'),O(meadow,{song:'chenlu.mp3',th:112}),O(forest,{song:'chenlu.mp3',th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
+MAKE=[O(W=>ranges(W,0),{song:PIANO,th:19}),O(W=>ranges(W,1),{song:PIANO,th:19}),O(W=>ranges(W,2),{song:PIANO,th:19}),O(W=>ranges(W,0,3),{song:'weiguang-long.mp3',th:43,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,CHINA),MK(3,'xingzhou.mp3'),MK(9,'moxiang.mp3'),MK(10,'moxiang.mp3'),O(meadow,{song:'nuanyang.mp3',th:112}),O(forest,{song:'nuanyang.mp3',th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
 const seek=$('seek');let drag=false;
 /* 播放長度：場景一律以 0–120 的「場景時間」t 繪製；90 秒就是走快一點，內容不變 */
 let dur=90;try{dur=localStorage.getItem('restLen')==='120'?120:90}catch{}
