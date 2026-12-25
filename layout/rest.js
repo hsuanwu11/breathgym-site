@@ -145,11 +145,12 @@ function shroom(c,p,t){const g=sm(p.t0,p.t0+17,t);if(g<=.01)return;const o=sm(.3
  c.fillStyle=grad(c,-h,.04,p.c[0],p.c[1]);c.beginPath();c.moveTo(-w,0);c.bezierCurveTo(-w*1.02,-h*1.25,w*1.02,-h*1.25,w,0);c.quadraticCurveTo(0,.1,-w,0);c.fill();
  c.fillStyle='#ffffffd0';for(const[a,b,r]of[[-.5,-.3,.06],[-.08,-.68,.075],[.38,-.42,.065],[.05,-.22,.045],[.68,-.13,.035]]){c.beginPath();c.ellipse(a*w,b*h,r*(.5+.5*o),r*.8*(.5+.5*o),0,0,7);c.fill()}c.restore()}
 function forest(W){
- const r=rng(77),small=W<800,Y0=600,P=y=>max(0,(y-Y0)/(H-Y0)),mid=y=>W*.5+sin(P(y)**1.5*4.2)*W*(small?.05:.075),half=y=>lerp(12,W*(small?.34:.23),P(y)**1.45);
+ const r=rng(77),small=W<800,Y0=600,P=y=>max(0,(y-Y0)/(H-Y0)),/* 溪在右邊、從遠方彎過來，寬度要配得上鹿的大小；左邊留給鹿走動（Tina 2026-12-25） */
+  mid=y=>W*(lerp(.77,.6,P(y))+(.065-.02*P(y))*sin(P(y)**.6*2*PI)),half=y=>W*lerp(.034,.21,P(y)**1.15)*Math.sqrt(sm(-.012,.05,P(y)-.004));
  const near=[],trunks=[0,1].map(L=>spr(floor(W*1.4),1400,c=>{c.scale(1.4,1.4);
   for(const[n,col,w0,w1,y0,y1,shade]of[[W/52,'#cbe6d4',7,16,600,625,0],[W/100,'#abd4be',15,30,622,665,.05],[W/210,'#8bbfa6',30,52,665,740,.08]].filter((_,i)=>!!i===!!L))for(let i=0;i<n;i++){const u=(i+r()*.9)/n;if(shade&&abs(u-.5)<(shade>.06?.2:.1))continue;const x=u*W,w=lerp(w0,w1,r()),y=lerp(y0,y1,r()),l=(r()-.5)*50;if(L)near.push([x-w*.62,x+w*.62]);
    const p=new Path2D(`M${x-w*.95} ${y+12}Q${x-w*.5} ${y-30} ${x-w*.42+l*.5} ${y-250}L${x-w*.3+l} -10H${x+w*.3+l}L${x+w*.42+l*.5} ${y-250}Q${x+w*.5} ${y-30} ${x+w*.95} ${y+12}Z`);c.fillStyle=col;c.fill(p);if(shade){c.save();c.clip(p);c.fillStyle=`rgba(20,70,60,${shade})`;c.fillRect(x+l*.5,0,w,y+20);c.restore()}}}));
- const bank=d=>{const p=new Path2D();p.moveTo(d<0?-20:W+20,H+20);p.lineTo(d<0?-20:W+20,Y0-6);for(let i=0;i<=30;i++){const y=lerp(Y0,H+20,i/30);if(i===0)p.quadraticCurveTo(mid(y)+d*W*.22,Y0-26,mid(y)+d*half(y),y);else p.lineTo(mid(y)+d*(half(y)+N(i*.7,d+5)*16*P(y)),y)}p.closePath();return p},banks=[bank(-1),bank(1)];
+ const bank=d=>{const p=new Path2D();p.moveTo(d<0?-20:W+20,H+20);p.lineTo(d<0?-20:W+20,Y0-6);for(let i=0;i<=120;i++){const y=lerp(Y0,H+20,(i/120)**2);if(i===0)p.quadraticCurveTo(mid(y)+d*W*.22,Y0-26,mid(y)+d*half(y),y);else p.lineTo(mid(y)+d*(half(y)+N((y-Y0)/20,d+5)*16*P(y)),y)}p.closePath();return p},banks=[bank(-1),bank(1)];
  const flow=[...Array(small?60:120)].map(()=>({u:(r()-.5)*1.8,p:r(),v:.026+r()*.022,l:.03+r()*.05,k:r()*99}));
  const rocks=[[-1.0,.2],[1.02,.3],[-.98,.46],[1.0,.6],[-.62,.34],[1.04,.84],[-1.03,.74],[.5,.16]].map(([u,p])=>({u,p,w:r()*.4+.8}));
  const cols=[['#4c9a7c','#5cab83','#72bc8b'],['#66b088','#7dc392','#9bd49c'],['#8fcd98','#b0dfa2','#d3efb5']].map((g,i)=>bush(80+i,g));
@@ -157,20 +158,19 @@ function forest(W){
  const crown=[...Array(small?70:170)].map(()=>{const u=r(),e=abs(u-.5)*2,d=r();return{x:u*W,y:-30+d*(70+240*e**2.2),s:lerp(80,170,r())*(small?.8:1),im:cols[d>.66?2:d>.3?1:0],d,a:r()*6}}).sort((a,b)=>b.d-a.d);
  const shafts=[...Array(6)].map((_,i)=>({x:.2+i*.11+r()*.05,w:.03+r()*.05,k:i*9}));
  const puff=[['#a6d9a4','#7fc493'],['#c0e6ae','#93cf9c'],['#b3dfb4','#86c7a0']].map(([a,b],j)=>spr(240,150,c=>{const q=rng(90+j);c.fillStyle='#fff';for(let i=0;i<9;i++){const u=i/8,k=sin(u*PI);c.beginPath();c.arc(42+u*156,112-k*(22+q()*20),24+k*(14+q()*12),0,7);c.fill()}c.fillRect(40,104,160,32);c.globalCompositeOperation='source-atop';c.fillStyle=grad(c,30,140,a,b);c.fillRect(0,0,240,150);for(let i=0;i<46;i++){const x=34+q()*172,y=46+q()*84;c.save();c.translate(x,y);c.rotate((x-120)/90+(q()-.5)*.9);c.fillStyle=i%3?'rgba(70,150,115,.13)':'rgba(225,245,200,.2)';c.beginPath();c.ellipse(0,0,4.2,8.5,0,0,7);c.fill();c.restore()}}));
- /* 三隻鹿：母鹿帶著小鹿從左邊走來，停下吃草，再往前走；中途公鹿從右邊出現，從溪的源頭後面走過來，最後和牠們會合（Tina 2026-12-25：不要被溪隔開） */
- const herd=[{s:.62,dir:1,go:[[12,0,-90],[36,.27,0],[58,.27,0],[76,.39,0]],look:[[0,.86],[35,.86,4],[39,0],[51,0,3],[54,1],[60,.86],[77,.86,4],[81,.02],[96,.02,3],[99,.95]]},
-  {s:.43,dir:1,go:[[17,0,-90],[42,.21,0],[64,.21,0],[84,.33,0]],look:[[0,.88],[42,.88,2],[44,1],[52,1,3],[55,0],[61,0,2.500],[63.500,.88],[85,.88,3],[88,0],[108,0,3],[111,1]]},
-  {s:.7,dir:-1,buck:1,go:[[44,1,100],[62,.8,0],[71,.8,0],[88,.62,0],[92,.62,0],[108,.485,0]],look:[[0,.88],[62,.88,3],[65,1],[70,1,1.500],[72,.88],[88,.88,2],[90,1],[92,1,2],[94,.88]]}];
- const gap=(x,d)=>{let best=x,low=1e9;for(let o=-150;o<=150;o+=6){const a=x+o-(d.dir>0?60:85)*d.s,b=x+o+(d.dir>0?85:60)*d.s,q=near.reduce((n,[p,e])=>n+max(0,min(b,e)-max(a,p)),0)+abs(o)*.06;if(q<low){low=q;best=x+o}}return best};
- for(const d of herd){const seen={};d.go=d.go.map(([a,f,o])=>o?[a,f,o]:[a,0,seen[f]??=gap(f*W,d)])}
- const end3=herd[2].go.at(-1);end3[2]=herd[0].go.at(-1)[2]+140;
+ /* 三隻鹿都在溪的左邊：公鹿一開始就在，偶爾低頭、走幾步；母鹿帶著小鹿從左邊走進來 */
+ const herd=[{s:.47,dir:1,go:[[8,0,-70],[30,.17,0],[54,.17,0],[72,.28,0]],look:[[0,.86],[29,.86,4],[33,0],[47,0,3],[50,1],[55,.86],[73,.86,4],[77,.02],[96,.02,3],[99,.95]]},
+  {s:.32,dir:1,go:[[13,0,-70],[36,.12,0],[60,.12,0],[80,.22,0]],look:[[0,.88],[36,.88,2],[38,1],[47,1,3],[50,0],[57,0,2.500],[59.500,.88],[81,.88,3],[84,0],[106,0,3],[109,1]]},
+  {s:.54,dir:-1,buck:1,go:[[0,.52,0],[34,.52,0],[45,.46,0],[84,.46,0],[94,.41,0]],look:[[0,.9],[16,.9,4],[20,.04],[29,.04,3],[32,.95],[46,.95,4],[50,.04],[62,.04,3],[65,1],[72,1,3],[75,.05],[80,.05,3],[83,.9],[95,.9,3],[98,1]]}];
+ const gap=(x,d)=>{let best=x,low=1e9;for(let o=-70;o<=70;o+=5){const a=x+o-(d.dir>0?60:85)*d.s,b=x+o+(d.dir>0?85:60)*d.s,q=near.reduce((n,[p,e])=>n+max(0,min(b,e)-max(a,p)),0)+abs(o)*.06;if(q<low){low=q;best=x+o}}return best};
+ for(const d of herd){const seen={};let far=d.dir>0?-1e9:1e9;d.go=d.go.map(([a,f,o])=>{if(o)return[a,f,o];const x=seen[f]??=d.dir>0?max(far,gap(f*W,d)):min(far,gap(f*W,d));far=x;return[a,0,x]})}
+ /* 窄螢幕上公鹿不要和母鹿疊在一起 */
+ const keep=herd[0].go.at(-1)[2]+105;for(const q of herd[2].go)q[2]=max(q[2],keep);
  const off=(x,y,m)=>abs(x-mid(y))>half(y)*m+30;
  const shrubs=[...Array(small?10:26)].map(()=>{const y=628+r()**1.6*110;return{x:r()*W,y,s:(60+(y-610)*.75)*(.8+r()*.4),im:puff[floor(r()*3)]}}).filter(b=>off(b.x,b.y,1.4)&&off(b.x-b.s*.9,b.y,1)&&off(b.x+b.s*.9,b.y,1)).sort((a,b)=>a.y-b.y);
- /* 溪的源頭藏在灌木叢裡，鹿從後面走過才不會像踩在水上（Tina 2026-12-25） */
- const src=mid(Y0+20);shrubs.push({x:src+2,y:619,s:64,im:puff[1]},{x:src-68,y:629,s:72,im:puff[0]},{x:src+72,y:631,s:76,im:puff[2]},{x:src-140,y:622,s:52,im:puff[1]},{x:src+146,y:624,s:54,im:puff[0]});shrubs.sort((a,b)=>a.y-b.y);
  const grow=[],m=small?16:44;for(let i=0;i<m;i++){const y=lerp(860,1015,r()**.7),x=r()*W,z=.45+(y-860)/155*.75;if(off(x,min(y,H),1.02))grow.push({f:clover,x,y,h:(46+r()*70)*z,r:(30+r()*16)*z,l:(r()-.5)*.35,k:floor(r()*3),t0:2+(i*17%m)/m*92})}
  const caps=[['#f3b9c9','#df8fa8'],['#f8dfe4','#ecb6c5'],['#c9d3f3','#9fb0e2']];
- (small?[[.1,985,120],[.22,1000,76],[.9,975,100]]:[[.07,962,128],[.115,985,84],[.045,992,64],[.245,905,62],[.27,915,42],[.9,975,136],[.945,990,88],[.862,994,66],[.79,900,46]]).forEach(([x,y,s],i,a)=>grow.push({f:shroom,x:x*W,y,s:s*.7,l:(r()-.5)*.22,c:caps[i%3],t0:5+(i*4%a.length)*(74/a.length)}));
+ (small?[[.1,985,120],[.22,1000,76],[.9,975,100]]:[[.07,962,128],[.115,985,84],[.045,992,64],[.245,905,62],[.27,915,42],[.9,975,136],[.945,990,88],[.862,994,66],[.83,905,46]]).forEach(([x,y,s],i,a)=>grow.push({f:shroom,x:x*W,y,s:s*.7,l:(r()-.5)*.22,c:caps[i%3],t0:5+(i*4%a.length)*(74/a.length)}));
  /* 酢漿草不擋在蘑菇前面 */
  const sh=grow.filter(p=>p.f===shroom);for(let i=grow.length;i--;){const p=grow[i];if(p.f===clover&&sh.some(q=>p.y>=q.y&&abs(p.x-q.x)<q.s*.6+p.r*1.6&&p.y-p.h<q.y+10))grow.splice(i,1)}
  grow.sort((a,b)=>a.y-b.y);
@@ -182,7 +182,7 @@ function forest(W){
   c.drawImage(trunks[0],0,0,W,H);
   herd.forEach((d,i)=>{const[x,v]=walk(d.go,t,W);deer(c,x,Y0-5,d.s,d.dir,(d.dir>0?x:W-x)/(84*d.s)+i*.37,min(1,v/(26*d.s/.62)),headAt(d.look,t),d.buck)});
   c.drawImage(trunks[1],0,0,W,H);
-  c.fillStyle=grad(c,Y0-20,H,mix('#cdebe6','#d8f3ea',day),'#8bcfcd','#5fb0ba');c.fillRect(0,Y0+1,W,H);c.fillStyle=mix('#c0e2c2','#c6eab0',day);c.fillRect(0,Y0-7,W,9);c.fillStyle=mix('#cdebe6','#d8f3ea',day);c.beginPath();c.moveTo(mid(Y0)-5,Y0-7);c.lineTo(mid(Y0)+5,Y0-7);c.lineTo(mid(Y0)+13,Y0+2);c.lineTo(mid(Y0)-13,Y0+2);c.fill();
+  c.fillStyle=grad(c,Y0-20,H,mix('#cdebe6','#d8f3ea',day),'#8bcfcd','#5fb0ba');c.fillRect(0,Y0+1,W,H);c.fillStyle=mix('#c0e2c2','#c6eab0',day);c.fillRect(0,Y0-7,W,9);
   c.lineCap='round';for(const f of flow){const q=(f.p+t*f.v)%1.05,p=q**1.7,p2=min(1.05,(q+f.l)**1.7),a=xy(f.u,p),b=xy(f.u+.03*N(f.k,1),(p+p2)/2),e=xy(f.u,p2);c.globalAlpha=.6*sm(0,.12,q)*(.55+.45*N(t*.5+f.k,2));c.strokeStyle=f.k%3<1?'#4a9cab':'#ffffff';c.lineWidth=.8+p*5;c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...b,...e);c.stroke()}c.globalAlpha=1;
   for(const b of boats){const q=(t-b.a)/36;if(q<0||q>1)continue;const p=(.12+q*.95)**1.7,[x,y]=xy(b.u+N(t*.25,b.k)*.12,p);c.globalAlpha=sm(0,.08,q);c.fillStyle='#2e7f8c44';c.beginPath();c.ellipse(x,y+3+p*5,8+p*26,2+p*6,0,0,7);c.fill();c.save();c.translate(x,y);c.scale(1,.55);put(c,LEAF[2],0,0,1+N(t*.2,b.k+9)*1.4,7+p*30,16+p*62);c.restore()}c.globalAlpha=1;
   banks.forEach(p=>{c.save();c.beginPath();c.rect(0,Y0+6,W,H);c.clip();c.strokeStyle='#3b8f8a44';c.lineWidth=9;c.stroke(p);c.restore();c.fillStyle=grad(c,Y0-20,H,mix('#c0e2c2','#c6eab0',day),mix('#93c9a3','#9ad69a',day),mix('#6fb592','#76c290',day));c.fill(p)});
