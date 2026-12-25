@@ -368,7 +368,7 @@ function scroll(W){
   c.lineCap='round';for(const q of rip){const x=((q.x*(W+300)-pan*V*q.s)%(W+300)+W+300)%(W+300)-150;c.strokeStyle=ink(q.a*(.7+.3*N(t*.6,q.k)));c.lineWidth=1.6;c.beginPath();c.moveTo(x-q.w/2,q.y);c.quadraticCurveTo(x,q.y+3,x+q.w/2,q.y-1);c.stroke()}
   mist(c,t,2);
   /* 開頭：墨色從左到右慢慢暈開 */
-  const e=lerp(-.1,1.45,sm(-6,24,t))*W;if(e<W*1.4){const[q,w,z]=[246,248,244],g=c.createLinearGradient(e-W*.4,0,e,0);g.addColorStop(0,`rgba(${q},${w},${z},0)`);g.addColorStop(.6,`rgba(${q},${w},${z},.8)`);g.addColorStop(1,`rgba(${q},${w},${z},.97)`);c.fillStyle=g;c.fillRect(max(0,e-W*.4),0,W*1.5,H)}
+  const e=lerp(-.1,1.45,sm(-16,14,t))*W;if(e<W*1.4){const[q,w,z]=[246,248,244],g=c.createLinearGradient(e-W*.4,0,e,0);g.addColorStop(0,`rgba(${q},${w},${z},0)`);g.addColorStop(.6,`rgba(${q},${w},${z},.8)`);g.addColorStop(1,`rgba(${q},${w},${z},.97)`);c.fillStyle=g;c.fillRect(max(0,e-W*.4),0,W*1.5,H)}
  };
 }
 
@@ -382,7 +382,7 @@ const market=file=>W=>{const im=pic(file);let seen=null;
   const w=im.naturalWidth/im.naturalHeight*H,u=min(1,t/LEN),x=(w-W)*(1-u);
   c.imageSmoothingQuality='high';c.drawImage(im,-x,0,w,H);
   /* 開頭：從右邊慢慢浮現 */
-  const e=lerp(1.02,-.5,sm(-4,15,t-max(0,seen)))*W;if(e>-W*.45){const g=c.createLinearGradient(e,0,e+W*.42,0);g.addColorStop(0,'rgba(236,230,211,1)');g.addColorStop(.45,'rgba(236,230,211,.72)');g.addColorStop(1,'rgba(236,230,211,0)');c.fillStyle=g;c.fillRect(0,0,max(0,e+W*.42),H)}
+  const e=lerp(1.02,-.5,sm(-10,9,t-max(0,seen)))*W;if(e>-W*.45){const g=c.createLinearGradient(e,0,e+W*.42,0);g.addColorStop(0,'rgba(236,230,211,1)');g.addColorStop(.45,'rgba(236,230,211,.72)');g.addColorStop(1,'rgba(236,230,211,0)');c.fillStyle=g;c.fillRect(0,0,max(0,e+W*.42),H)}
  }};
 
 /* ---------- 播放 ---------- */
@@ -395,10 +395,12 @@ let dur=90;try{dur=localStorage.getItem('restLen')==='120'?120:90}catch{}
 const end=()=>MAKE[now].S||LEN,secs=()=>MAKE[now].d||dur,rate=()=>end()/secs();
 let now=0,scene=null,t=0,run=false,on=false,last=0,wide=0,scale=1,lock=null,timer=0;
 const build=()=>{const w=innerWidth,h=innerHeight,k=min(devicePixelRatio||1,2,Math.sqrt(2.6e6/(w*h)));view.width=Math.round(w*k);view.height=Math.round(h*k);scale=view.height/H;const W=Math.round(view.width/scale);if(W!==wide||!scene){wide=W;scene=MAKE[now](W)}paint()};
+/* 開場先靜止 LEAD 秒：只有畫面，不動、沒有文字和音樂；之後畫面和音樂開始，再過 1.5 秒才出現文字（Tina 2026-12-25）。圖還沒載入就先等（最多 5 秒） */
+const LEAD=2;let lead=0,wait=0;const ready=()=>{const n=MAKE[now].n;if(!n)return true;const m=pic(`market-${n}.webp`);return m.complete&&m.naturalWidth>0};
 const paint=()=>{cx.setTransform(scale,0,0,scale,0,0);cx.globalAlpha=1;scene(cx,t)};
 const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
 const show=()=>{body.classList.remove('idle');clearTimeout(timer);if(on&&run&&t<end())timer=setTimeout(()=>body.classList.add('idle'),2600)};
-const state=()=>{const s=max(0,Math.ceil((end()-t)/rate())),x=floor(s/60)+':'+String(s%60).padStart(2,'0');if($('left').textContent!==x)$('left').textContent=x;if(!drag)seek.value=min(end(),t);seek.style.setProperty('--at',min(100,t/end()*100)+'%');$('hello').classList.toggle('on',on&&t>.6&&t<9*rate());$('bye').classList.toggle('on',on&&t>=end())};
+const state=()=>{const s=max(0,Math.ceil((end()-t)/rate())),x=floor(s/60)+':'+String(s%60).padStart(2,'0');if($('left').textContent!==x)$('left').textContent=x;if(!drag)seek.value=min(end(),t);seek.style.setProperty('--at',min(100,t/end()*100)+'%');body.classList.toggle('lead',on&&lead>0);$('hello').classList.toggle('on',on&&!lead&&t>1.5*rate()&&t<10*rate());$('bye').classList.toggle('on',on&&t>=end())};
 /* 音樂：檔名寫在 MAKE 的 song。跟著畫面的時間走，暫停、拖拉都同步；作曲程式在 music/；bianhe〈汴河春水〉、guizhou〈歸舟〉是 Tina 提供的檔案，沒有作曲程式 */
 const AUDIO='rest-audio/',cut=m=>dur===90&&!m.d?m.song.replace('.mp3','-90.mp3'):m.song,song=new Audio();song.preload='auto';let want=true,playing='';
 /* 先整首載入，拖拉時才跳得準 */
@@ -406,24 +408,26 @@ const READY={};const load=async()=>{const d=dur;for(const f of new Set([...MAKE]
 const lens=[...document.querySelectorAll('.len button')],setLen=v=>{dur=v;$('t90').hidden=v!==90;$('t120').hidden=v===90;lens.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===v));try{localStorage.setItem('restLen',v)}catch{}load()};
 lens.forEach(b=>b.addEventListener('click',()=>setLen(+b.dataset.s)));setLen(dur);
 const sound=()=>{const f=cut(MAKE[now]),at=t/rate();$('music').hidden=!on||!f;const[a,b]=$('music').children;a.hidden=!want;b.hidden=want;
- if(!f||!on||!run||drag||!want||at>secs()+6){song.pause();return}
+ if(!f||!on||!run||lead||drag||!want||at>secs()+6){song.pause();return}
  const src=READY[f]||AUDIO+f;if(playing!==src){playing=src;song.src=src}if(abs(song.currentTime-at)>.3)song.currentTime=at;song.play().catch(()=>{})};
 $('music').addEventListener('click',()=>{want=!want;sound();document.activeElement?.blur()});
 const hold=v=>{run=v;const[a,b]=$('hold').children;a.hidden=!v;b.hidden=v;last=performance.now();show();sound()};
-const start=i=>{now=i;seek.max=end();body.classList.toggle('pale',!!MAKE[i].pale);body.classList.toggle('silk',!!MAKE[i].n);scene=null;t=0;on=true;pick.hidden=true;bar.hidden=false;build();hold(true);state();awake();document.activeElement?.blur()};
+/* iPhone、Safari 只准在點按的當下啟動聲音：先播放並立刻暫停，2 秒後才能自己開始 */
+const unlock=()=>{const f=cut(MAKE[now]);if(!f||!want)return;const src=READY[f]||AUDIO+f;if(playing!==src){playing=src;song.src=src}song.play().catch(()=>{});song.pause()};
+const start=i=>{now=i;seek.max=end();body.classList.toggle('pale',!!MAKE[i].pale);body.classList.toggle('silk',!!MAKE[i].n);scene=null;t=0;lead=LEAD;wait=5;on=true;pick.hidden=true;bar.hidden=false;build();hold(true);unlock();state();awake();document.activeElement?.blur()};
 const menu=()=>{on=false;run=false;sound();clearTimeout(timer);body.classList.remove('idle');pick.hidden=false;bar.hidden=true;state();lock?.release?.().catch(()=>{});lock=null};
 /* 依真實時間走：就算中途切到別的視窗，回來時仍然是正確的剩餘時間 */
-const loop=n=>{if(on&&run&&drag)last=n;else if(on&&run){const was=t;t+=max(0,n-last)/1000*rate();last=n;paint();state();if(was<end()&&t>=end())show()}requestAnimationFrame(loop)};
+const loop=n=>{if(on&&run&&drag)last=n;else if(on&&run){let d=max(0,n-last)/1000;last=n;if(lead){if(!ready()&&wait>0)wait-=d;else lead=max(0,lead-d);d=0;if(!lead)sound()}const was=t;t+=d*rate();paint();state();if(was<end()&&t>=end())show()}requestAnimationFrame(loop)};
 cards.forEach((b,i)=>b.addEventListener('click',()=>start(i)));
 $('hold').addEventListener('click',()=>hold(!run));$('again').addEventListener('click',()=>start(now));$('next').addEventListener('click',()=>start((now+1)%MAKE.length));$('menu2').addEventListener('click',menu);
 const root=document.documentElement;if(root.requestFullscreen)$('full').addEventListener('click',()=>{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{});document.activeElement?.blur()});else $('full').hidden=true;
 /* 拖拉時間軸：拖著的時候畫面停在那一刻，放開後從那裡繼續 */
-seek.addEventListener('pointerdown',()=>{drag=true;sound()});for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{if(drag){drag=false;last=performance.now();seek.blur();show();sound()}});
-seek.addEventListener('input',()=>{t=+seek.value;last=performance.now();paint();state();show();if(!drag)sound()});
+seek.addEventListener('pointerdown',()=>{drag=true;lead=0;sound()});for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{if(drag){drag=false;last=performance.now();seek.blur();show();sound()}});
+seek.addEventListener('input',()=>{lead=0;t=+seek.value;last=performance.now();paint();state();show();if(!drag)sound()});
 for(const e of['pointermove','pointerdown','keydown'])addEventListener(e,show);
 addEventListener('keydown',e=>{if(on&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();hold(!run)}});
 addEventListener('resize',()=>{if(scene)build()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)awake()});
 bar.hidden=true;build();requestAnimationFrame(loop);
 cards.forEach((b,i)=>setTimeout(()=>{const v=b.querySelector('canvas'),c=v.getContext('2d',{alpha:false});if(MAKE[i].n){const m=pic(`market-${MAKE[i].n}-s.webp`),f=()=>c.drawImage(m,0,0,640,400);m.complete&&m.naturalWidth?f():m.addEventListener('load',f);return}c.scale(.4,.4);MAKE[i](1600)(c,MAKE[i].th)},60+i*60));
-window.restView={at:s=>{t=s;paint();state()},still:(i,s)=>{start(i);hold(false);t=s;paint();state()},speed:()=>{const a=performance.now();for(let i=0;i<40;i++){t=100+i/60;paint();cx.getImageData(0,0,1,1)}return(performance.now()-a)/40}};
+window.restView={at:s=>{lead=0;t=s;paint();state()},still:(i,s)=>{start(i);lead=0;hold(false);t=s;paint();state()},speed:()=>{const a=performance.now();for(let i=0;i<40;i++){t=100+i/60;paint();cx.getImageData(0,0,1,1)}return(performance.now()-a)/40}};
 }
