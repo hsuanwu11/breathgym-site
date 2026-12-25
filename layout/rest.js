@@ -157,12 +157,13 @@ function forest(W){
  const crown=[...Array(small?70:170)].map(()=>{const u=r(),e=abs(u-.5)*2,d=r();return{x:u*W,y:-30+d*(70+240*e**2.2),s:lerp(80,170,r())*(small?.8:1),im:cols[d>.66?2:d>.3?1:0],d,a:r()*6}}).sort((a,b)=>b.d-a.d);
  const shafts=[...Array(6)].map((_,i)=>({x:.2+i*.11+r()*.05,w:.03+r()*.05,k:i*9}));
  const puff=[['#a6d9a4','#7fc493'],['#c0e6ae','#93cf9c'],['#b3dfb4','#86c7a0']].map(([a,b],j)=>spr(240,150,c=>{const q=rng(90+j);c.fillStyle='#fff';for(let i=0;i<9;i++){const u=i/8,k=sin(u*PI);c.beginPath();c.arc(42+u*156,112-k*(22+q()*20),24+k*(14+q()*12),0,7);c.fill()}c.fillRect(40,104,160,32);c.globalCompositeOperation='source-atop';c.fillStyle=grad(c,30,140,a,b);c.fillRect(0,0,240,150);for(let i=0;i<46;i++){const x=34+q()*172,y=46+q()*84;c.save();c.translate(x,y);c.rotate((x-120)/90+(q()-.5)*.9);c.fillStyle=i%3?'rgba(70,150,115,.13)':'rgba(225,245,200,.2)';c.beginPath();c.ellipse(0,0,4.2,8.5,0,0,7);c.fill();c.restore()}}));
- /* 三隻鹿：母鹿帶著小鹿從左邊走來，停下吃草，再往前走；中途公鹿從右邊出現 */
- const herd=[{s:.62,dir:1,go:[[12,0,-90],[36,.27,0],[58,.27,0],[76,.39,0]],look:[[0,.86],[35,.86,4],[39,0],[51,0,3],[54,1],[60,.86],[77,.86,4],[81,.02],[100,.02,3],[103,1]]},
+ /* 三隻鹿：母鹿帶著小鹿從左邊走來，停下吃草，再往前走；中途公鹿從右邊出現，從溪的源頭後面走過來，最後和牠們會合（Tina 2026-12-25：不要被溪隔開） */
+ const herd=[{s:.62,dir:1,go:[[12,0,-90],[36,.27,0],[58,.27,0],[76,.39,0]],look:[[0,.86],[35,.86,4],[39,0],[51,0,3],[54,1],[60,.86],[77,.86,4],[81,.02],[96,.02,3],[99,.95]]},
   {s:.43,dir:1,go:[[17,0,-90],[42,.21,0],[64,.21,0],[84,.33,0]],look:[[0,.88],[42,.88,2],[44,1],[52,1,3],[55,0],[61,0,2.500],[63.500,.88],[85,.88,3],[88,0],[108,0,3],[111,1]]},
-  {s:.7,dir:-1,buck:1,go:[[50,1,100],[72,.8,0],[88,.8,0],[104,.695,0]],look:[[0,.88],[72,.88,3],[75,1],[88,1,2],[90,.88],[105,.88,4],[109,.05]]}];
+  {s:.7,dir:-1,buck:1,go:[[44,1,100],[62,.8,0],[71,.8,0],[88,.62,0],[92,.62,0],[108,.485,0]],look:[[0,.88],[62,.88,3],[65,1],[70,1,1.500],[72,.88],[88,.88,2],[90,1],[92,1,2],[94,.88]]}];
  const gap=(x,d)=>{let best=x,low=1e9;for(let o=-150;o<=150;o+=6){const a=x+o-(d.dir>0?60:85)*d.s,b=x+o+(d.dir>0?85:60)*d.s,q=near.reduce((n,[p,e])=>n+max(0,min(b,e)-max(a,p)),0)+abs(o)*.06;if(q<low){low=q;best=x+o}}return best};
  for(const d of herd){const seen={};d.go=d.go.map(([a,f,o])=>o?[a,f,o]:[a,0,seen[f]??=gap(f*W,d)])}
+ const end3=herd[2].go.at(-1);end3[2]=herd[0].go.at(-1)[2]+140;
  const off=(x,y,m)=>abs(x-mid(y))>half(y)*m+30;
  const shrubs=[...Array(small?10:26)].map(()=>{const y=628+r()**1.6*110;return{x:r()*W,y,s:(60+(y-610)*.75)*(.8+r()*.4),im:puff[floor(r()*3)]}}).filter(b=>off(b.x,b.y,1.4)&&off(b.x-b.s*.9,b.y,1)&&off(b.x+b.s*.9,b.y,1)).sort((a,b)=>a.y-b.y);
  const grow=[],m=small?16:44;for(let i=0;i<m;i++){const y=lerp(860,1015,r()**.7),x=r()*W,z=.45+(y-860)/155*.75;if(off(x,min(y,H),1.02))grow.push({f:clover,x,y,h:(46+r()*70)*z,r:(30+r()*16)*z,l:(r()-.5)*.35,k:floor(r()*3),t0:2+(i*17%m)/m*92})}
