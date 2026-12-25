@@ -415,7 +415,7 @@ function shapes(W){
  return(c,t)=>{const[b0,b1]=pal(BG,t),[far,near]=pal(WV,t);c.fillStyle=grad(c,0,H*.85,b0,b1);c.fillRect(0,0,W,H);
   /* 背景的大圓，很淡，慢慢飄 */
   for(const g of big){c.fillStyle=mix(BA<.4?b0:b1,g.c,BA);c.beginPath();c.arc(g.x*W+N(t*.035,g.k)*90+t*.5,g.y+N(t*.03,g.k+7)*60,g.R*(small?.6:1),0,7);c.fill()}
-  const now=[];for(const a of acts){if(t<a.h[0].t||t>a.end)continue;let i=a.h.length-1;while(i>0&&t<a.h[i].t)i--;const h=a.h[i],u=(t-h.t)/h.T;
+  const now=[];for(const a of acts){if(t<a.h[0].t||t>a.end)continue;let i=a.h.length-1;while(i>0&&t<a.h[i].t)i--;const h=a.h[i],u=a.b===undefined||i<a.h.length-1?min(.9999,(t-h.t)/h.T):(t-h.t)/h.T;
    const near0=i>0?t-h.t:9,near1=h.z<n?h.t+h.T-t:9,sq=.17*(Math.exp(-((near0/.45)**2))+(u<1?Math.exp(-((near1/.3)**2)):0));
    if(u>=1){const q=t-h.t-h.T;now.push([a.b,a,a.x,surf(L[a.b],a.x,t)-foot(a,a.b),a.b,0,.17*Math.exp(-((q/.45)**2))]);continue}
    const y=h.up===null?h.y0+(h.y1-h.y0)*u*u:lerp(h.y0,h.y1,u)-4*h.up*u*(1-u);now.push([h.z,a,lerp(h.x0,h.x1,u),y,lerp(h.b0,h.b1,u),a.k.turn*sm(.08,.92,u),min(.17,sq)])}
@@ -458,7 +458,7 @@ const unlock=()=>{const f=cut(MAKE[now]);if(!f||!want)return;const src=READY[f]|
 const start=i=>{now=i;seek.max=end();body.classList.toggle('pale',!!MAKE[i].pale);body.classList.toggle('silk',!!MAKE[i].n);scene=null;t=0;lead=LEAD;wait=5;on=true;pick.hidden=true;bar.hidden=false;build();hold(true);unlock();state();awake();document.activeElement?.blur()};
 const menu=()=>{on=false;run=false;sound();clearTimeout(timer);body.classList.remove('idle');pick.hidden=false;bar.hidden=true;state();lock?.release?.().catch(()=>{});lock=null};
 /* 依真實時間走：就算中途切到別的視窗，回來時仍然是正確的剩餘時間 */
-const loop=n=>{if(on&&run&&drag)last=n;else if(on&&run){let d=max(0,n-last)/1000;last=n;if(lead){if(!ready()&&wait>0)wait-=d;else lead=max(0,lead-d);d=0;if(!lead)sound()}const was=t;t+=d*rate();paint();state();if(was<end()&&t>=end())show()}requestAnimationFrame(loop)};
+const loop=n=>{requestAnimationFrame(loop);if(on&&run&&drag)last=n;else if(on&&run){let d=max(0,n-last)/1000;last=n;if(lead){if(!ready()&&wait>0)wait-=d;else lead=max(0,lead-d);d=0;if(!lead)sound()}const was=t;t+=d*rate();paint();state();if(was<end()&&t>=end())show()}};
 cards.forEach((b,i)=>b.addEventListener('click',()=>start(i)));
 $('hold').addEventListener('click',()=>hold(!run));$('again').addEventListener('click',()=>start(now));$('next').addEventListener('click',()=>start((now+1)%MAKE.length));$('menu2').addEventListener('click',menu);
 const root=document.documentElement;if(root.requestFullscreen)$('full').addEventListener('click',()=>{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{});document.activeElement?.blur()});else $('full').hidden=true;
