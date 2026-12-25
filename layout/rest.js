@@ -389,41 +389,70 @@ const market=file=>W=>{const im=pic(file);let seen=null;
 
 /* ---------- 形狀漫步：下方是矮矮的波紋，圓形和其他形狀在上面慢慢彈跳（Tina 2026-12-25：不要像星空的顏色、不用具體）。
    有的從左跳到右，有的從上一層一層跳下來。每一跳的高度、時間都不同，好幾個同時在動，不會形成呼吸的節拍 ---------- */
-/* 配色三選一（Tina 2026-12-25：低彩度、馬卡龍都不行），目前用第 0 組；她選定後刪掉其他兩組 */
-const TINT=[
- /* 晴空：天空藍、白、檸檬黃、珊瑚 */{COL:['#ffd23f','#ffffff','#ff8a70','#ffffff','#ffd23f','#5fcf9a'],BG:[[0,'#a9defb','#e6f7ff'],[60,'#9ad8fa','#dcf4ff'],[120,'#b5e4fc','#fff6d8']],WV:[[0,'#7fcdf5','#2b97d8'],[60,'#74d3e6','#1c98c4'],[120,'#8adbee','#3aa2dd']],BIG:['#ffffff'],BA:.32},
- /* 檸檬園：奶油黃、嫩綠、白、橘 */{COL:['#ff9140','#ffffff','#ffc52e','#4fb477','#ffffff','#ff7d5c'],BG:[[0,'#fffbe3','#fff0a8'],[60,'#fbfde2','#eaf5a9'],[120,'#fffae0','#ffe99a']],WV:[[0,'#d6e87c','#5cb85f'],[60,'#c0e27d','#3fa866'],[120,'#dbe978','#66bd5c']],BIG:['#ffffff'],BA:.5},
- /* 西瓜：淡粉白、西瓜紅、葉綠 */{COL:['#ffffff','#2fae84','#ffcf4a','#ffffff','#2fae84','#ffcf4a'],BG:[[0,'#fff4f3','#ffd9d8'],[60,'#fff6ef','#ffdccb'],[120,'#fff4f3','#ffd4d6']],WV:[[0,'#ff9f9c','#ee4d62'],[60,'#ffa48f','#ee5a59'],[120,'#ff9ca4','#e94b6a']],BIG:['#ffffff'],BA:.5}];
+/* 底色分三段：晴空 → 檸檬園 → 西瓜，中間自然轉變（Tina 2026-12-25：三個都可以）。形狀的顏色依它出現的時段挑 */
+const TINT={COL:[['#ffd23f','#ffffff','#ff8a70','#ffffff','#ffd23f','#5fcf9a'],['#ff9140','#ffffff','#ff7d5c','#4fb477','#ff7d5c','#ff9140'],['#ffffff','#2fae84','#ffcf4a','#ffffff','#2fae84','#ffcf4a']],
+ BG:[[0,'#a9defb','#e6f7ff'],[34,'#9ed9fa','#dff5ff'],[52,'#fbfde2','#eef6ae'],[74,'#fffbe0','#ffeea0'],[94,'#fff3ec','#ffdccf'],[120,'#fff4f3','#ffd9d9']],
+ WV:[[0,'#7fcdf5','#2b97d8'],[34,'#74d3e6','#1c98c4'],[52,'#c4e480','#45ad6a'],[74,'#e2e87a','#7cc05c'],[84,'#ffd98a','#f3a95a'],[96,'#ffb9a4','#f5837c'],[120,'#ffb0b2','#f0758a']]};
 function shapes(W){
- const r=rng(2207),n=4,small=W<800,G=6.7,{COL,BG,WV,BIG,BA}=TINT[+(window.restTint||0)];
+ const r=rng(2207),n=4,small=W<800,G=6.7,{COL,BG,WV}=TINT;
  const L=[...Array(n)].map((_,i)=>{const u=i/(n-1);return{u,y:lerp(715,915,u),a:lerp(15,27,u),k:2*PI/(lerp(620,1050,u)*(.92+r()*.16)),v:lerp(9,22,u),q:r()*9,q2:r()*9,s:i*17}});
  const surf=(l,x,t)=>l.y+N(t*.06,l.s+5)*7-l.a*(1+.3*N(t*.045,l.s))*(sin((x-t*l.v)*l.k+l.q+N(x*.0011-t*.02,l.s+9)*.8)*.75+sin((x-t*l.v*1.45)*l.k*1.83+l.q2)*.28);
  /* 形狀：foot 底部離中心多遠、turn 每一跳轉幾度剛好又站平 */
  const K=[{foot:1,turn:0,d:'M1 0A1 1 0 1 1-1 0A1 1 0 1 1 1 0Z'},{foot:.86,turn:PI/2,d:'M-.6-.6H.6V.6H-.6Z',j:.52},{foot:.72,turn:PI*2/3,d:'M0-.9L.78.45H-.78Z',j:.54},{foot:.5,turn:0,d:'M-.95.36A.95.95 0 0 1 .95.36Z',j:.28},{foot:1,turn:0,d:'M1 0A1 1 0 1 1-1 0A1 1 0 1 1 1 0ZM.5 0A.5.5 0 1 0-.5 0A.5.5 0 1 0 .5 0Z'},{foot:.52,turn:PI,d:'M-.55 0H.55',j:1.04},{foot:.95,turn:PI/3,d:'M0-.78L.675-.39V.39L0 .78L-.675.39V-.39Z',j:.34}].map(k=>({...k,p:new Path2D(k.d)}));
- const size=b=>lerp(.72,1.12,b/(n-1)),acts=[],hits=L.map(()=>[]);let no=0;
- const make=(t,s)=>{const i=no++,a={k:K[[0,1,0,2,4,0,3,6,5,0,1,2][i%12]],c:COL[(i*5+floor(i/6))%6],s,h:[],end:1e9};a.t=t;acts.push(a);return a};
- const foot=(a,b)=>a.k.foot*a.s*size(b);
- /* 一跳：從 (x0, 第 b0 層) 到 (x1, 第 b1 層)，T 秒；高度跟時間的平方成正比，像慢動作的重力 */
- const hop=(a,T,x0,b0,x1,b1)=>{if(a.t<18&&b0>=0)T=min(T,5.7);/* 開頭有文字，跳低一點不要遮到 */const e=a.t+T,y0=b0<0?-140:surf(L[b0],x0,a.t)-foot(a,b0),y1=b1>=n?H+170:surf(L[b1],x1,e)-foot(a,b1);a.h.push({t:a.t,T,x0,x1,y0,y1,b0:max(0,b0),b1:min(n-1,b1),z:b1,up:b0<0?null:G*T*T});if(b1<n)hits[b1].push({t:e,x:x1,m:a.s});a.t=e;return x1};
- const dx=()=>(small?90:170)+r()*(small?60:150);
- for(const[t0,b,s,x0]of[[-26,1,76],[9,3,84],[46,2,72]]){const a=make(t0,s);let x=-150;while(x<W+150)x=hop(a,5.4+r()*3.4,x,b,x+dx(),b);a.end=a.t}
- for(const[t0,u,s]of[[-5,.62,66],[24,.3,78],[58,.72,64]]){const a=make(t0,s);let x=hop(a,5.2,W*u-30,-1,W*u,0);for(let b=0;b<n;b++)x=hop(a,5.6+r()*3,x,b,x+(r()-.35)*dx(),b+1);a.end=a.t}
- /* 最後幾個留下來，各自停在波紋上輕輕浮著 */
- (small?[[84,.26,2,62],[92,.72,3,70]]:[[82,.2,2,78],[87,.52,3,88],[93,.8,2,70]]).forEach(([t0,u,b,s])=>{const a=make(t0,s);let x=hop(a,5.2,W*u-220,-1,W*u-190,b);x=hop(a,6.6,x,b,W*u-50,b);x=hop(a,4.6,x,b,W*u-9,b);x=hop(a,2.8,x,b,W*u,b);a.b=b;a.x=x});
- const big=[...Array(4)].map((_,i)=>({x:[.16,.52,.86,.7][i],y:[300,190,330,560][i],R:[190,120,230,90][i],k:i*31,c:BIG[0]}));
- const draw=(c,a,x,y,b,rot,sq)=>{const s=a.s*size(b);c.save();c.translate(x,y+a.k.foot*s);c.scale(1+sq*.5,1-sq);c.translate(0,-a.k.foot*s);c.rotate(rot);c.scale(s,s);c.fillStyle=c.strokeStyle=a.c;c.lineJoin=c.lineCap='round';if(a.k.j){c.lineWidth=a.k.j;c.stroke(a.k.p)}c.fill(a.k.p,'evenodd');c.restore()};
- return(c,t)=>{const[b0,b1]=pal(BG,t),[far,near]=pal(WV,t);c.fillStyle=grad(c,0,H*.85,b0,b1);c.fillRect(0,0,W,H);
+ const size=b=>lerp(.72,1.12,min(1,b/(n-1))),g=8*G,HZ=30,END=160;
+ const plan=seed=>{const r=rng(seed),acts=[],hits=L.map(()=>[]),meet=[];let no=0;
+ /* 演員：t 出場時間、b 目標波紋層、kind walk 往右走／drop 一層層往下／stay 最後停在 x1 */
+ const add=(t,kind,x,b,s,x1=0)=>{const i=no++,c=COL[t+16<42?0:t+16<86?1:2];acts.push({t,kind,x,b,s,x1,k:K[[0,1,0,4,3,6,5,2,1][i%9]],c:c[(i*5+floor(i/6))%6],y:-1e3,vx:0,vy:0,on:0,end:1e9,log:[],n:0})};
+ for(const[t,b,s]of[[-26,1,76],[9,3,84],[46,2,72]])add(t,'walk',-150,b,s);
+ for(const[t,u,s]of[[-5,.62,66],[24,.3,78],[58,.72,64]])add(t,'drop',W*u-30,0,s);
+ for(const[t,u,b,s]of small?[[84,.26,2,62],[92,.72,3,70]]:[[82,.2,2,78],[87,.52,3,88],[93,.8,2,70]])add(t,'stay',W*u-190,b,s,W*u);
+ /* 先把整段動作算好：每一跳的時間都不同；兩個形狀碰到就互相彈開，不會重疊 */
+ const foot=a=>a.k.foot*a.s*size(a.bs),R=a=>a.s*size(a.bs)*1.02+1,floorY=(a,x,t)=>a.b>=n?H+400:surf(L[a.b],x,t)-a.k.foot*a.s*size(a.b);
+ const turn=(a,t,T,goal)=>{a.r0=a.rot;a.r1=goal;a.s0=a.bs;a.h0=t;a.hT=T};
+ const leap=(a,t,T,x1)=>{if(t<18)T=min(T,5.7);/* 開頭有文字，跳低一點不要遮到 */const y1=floorY(a,x1,t+T);a.vx=(x1-a.x)/T;a.vy=(min(y1,H+260)-a.y-.5*g*T*T)/T;turn(a,t,T,a.flat+=a.k.turn)};
+ /* 偶爾朝另一個在空中的形狀跳過去，中途輕輕碰一下（兩者受同樣的重力，所以相對路線是直線） */
+ const aim=(a,t)=>{if(t<17||t>104||t-(meet.at(-1)??-9)<13||a.b>=n)return false;for(const o of acts){if(o===a||!o.on||o.rest||o.end<1e9||o.kind==='stay')continue;const left=o.h0+o.hT-t;
+   for(let q=1.6;q<left-.5;q+=.4){const vx=o.vx+(o.x-a.x)/q,vy=o.vy+(o.y+(r()-.5)*30-a.y)/q,mx=a.x+vx*q,my=a.y+vy*q+.5*g*q*q;if(abs(vx)>62||vy>-125||vy<-235||mx<W*.12||mx>W*.88||my>H*.62||my<130)continue;
+    a.vx=vx;a.vy=vy;a.flat+=a.k.turn;replan(a,t);return true}}return false};
+ const land=(a,t)=>{a.last=t;if(a.b<n)hits[a.b].push({t,x:a.x,m:a.s});a.rot=a.flat;a.bs=a.b;
+  if(a.kind==='drop')a.b++;if(a.kind!=='stay'&&aim(a,t))return;
+  if(a.kind==='walk')leap(a,t,5.4+r()*3.4,a.x+(small?90:170)+r()*(small?60:150));
+  else if(a.kind==='drop'){leap(a,t,5.6+r()*3,a.x+(r()-.35)*(small?120:250))}
+  else{const T=[6.6,4.6,2.8][a.n++];if(T)leap(a,t,T,lerp(a.x,a.x1,[.75,.85,1][a.n-1]));else{a.rest=1;a.vx=a.vy=0}}};
+ /* 碰撞後重算還要多久落地，轉動才接得順 */
+ const replan=(a,t)=>{if(a.rest)return;let T=3;for(let i=0;i<6;i++){const d=floorY(a,a.x+a.vx*T,t+T)-a.y;T=(-a.vy+Math.sqrt(max(0,a.vy*a.vy+2*g*d)))/g}turn(a,t,max(.4,T),a.flat)};
+ for(let f=floor(-26*HZ);f<END*HZ;f++){for(let z=0;z<2;z++){const t=(f+z/2)/HZ,d=.5/HZ;
+   for(const a of acts){if(t<a.t||a.end<1e9)continue;
+    /* 從上面落下來的，等下面有形狀剛跳起來時才落下，在空中輕輕碰到再彈開 */
+    let o=null;if(!a.on&&a.kind==='drop'&&t>17){o=acts.find(o=>o.on&&!o.rest&&o.end>1e8&&o.kind==='walk'&&t-o.h0<.5&&o.hT>5.6&&o.x>W*.14&&o.x<W*.74);if(!o&&t<a.t+16)continue}
+    if(!a.on){a.on=1;if(o)a.x=o.x+(r()<.5?-1:1)*(16+r()*26);a.rot=a.flat=0;a.bs=a.b;a.first=f+1;a.last=-99;if(a.kind==='walk'){a.y=floorY(a,a.x,t);land(a,t)}else{a.y=-140;const T=Math.sqrt(2*(floorY(a,a.x+30,t+5)+140)/g);a.vx=o?o.vx:30/T;turn(a,t,T,0);if(o)replan(a,t)}}
+    if(a.rest){a.y=floorY(a,a.x,t);continue}
+    a.x+=a.vx*d;a.vy+=g*d;a.y+=a.vy*d;const u=min(1,(t-a.h0)/a.hT);a.rot=lerp(a.r0,a.r1,sm(.05,.95,u));a.bs=lerp(a.s0,min(a.b,n-1),u);
+    if(a.vy>0&&a.b<n){const y=floorY(a,a.x,t);if(a.y>=y){a.y=y;land(a,t)}}
+    if(a.x>W+190||a.y>H+230)a.end=f}
+   const live=acts.filter(a=>a.on&&a.end>1e8);
+   for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j],dx=b.x-a.x,dy=b.y-a.y,q=Math.hypot(dx,dy)||1,m=R(a)+R(b)-q;if(m<=0)continue;
+    const X=dx/q,Y=dy/q,wa=a.rest?0:1/a.s**2,wb=b.rest?0:1/b.s**2,w=wa+wb;if(!w)continue;a.x-=X*m*wa/w;a.y-=Y*m*wa/w;b.x+=X*m*wb/w;b.y+=Y*m*wb/w;
+    const v=(b.vx-a.vx)*X+(b.vy-a.vy)*Y;if(v<0){if(t-(meet.at(-1)??-9)>.5)meet.push(t);const J=-1.9*min(v,-34)/w;a.vx-=J*wa*X;a.vy-=J*wa*Y;b.vx+=J*wb*X;b.vy+=J*wb*Y;
+     for(const o of[a,b])if(!o.rest){const top=t<18?430:90;o.vy=max(o.vy,-Math.sqrt(max(0,2*g*(o.y-top))));o.vx=max(-90,min(90,o.vx));replan(o,t)}}}}
+  const t=(f+1)/HZ;for(const a of acts)if(a.on&&a.end>1e8){const e0=(t-a.last)/.45,e1=a.rest?9:(a.h0+a.hT-t)/.3;a.log.push([a.x,a.y,a.rot,a.bs,a.b>=n?n:a.b,a.b<n||e0<3?.17*min(1,Math.exp(-e0*e0)+(a.b<n?Math.exp(-e1*e1):0)):0])}}
+ /* 好的走法：中間輕輕相碰 2–4 次，開頭有文字時不碰，結束前只剩停下來的 */
+  const m=meet.filter(t=>t>0&&t<120),late=acts.some(a=>!a.rest&&a.on&&(a.end/HZ>118));
+  return{acts,hits,bad:abs(m.length-3)*(m.length<2||m.length>4?3:0)+(m.some(t=>t<17)?4:0)+(late?5:0)+(m.length>1&&m.at(-1)-m[0]<20?2:0)}};
+ let best=null;for(let k=0;k<14&&!(best&&best.bad===0);k++){const q=plan(2207+k*7);if(!best||q.bad<best.bad)best=q}
+ const{acts,hits}=best;
+ const big=[...Array(4)].map((_,i)=>({x:[.16,.52,.86,.7][i],y:[300,190,330,560][i],R:[190,120,230,90][i],k:i*31,c:'#ffffff'}));
+ const draw=(c,a,x,y,rot,b,sq)=>{const s=a.s*size(b);c.save();c.translate(x,y+a.k.foot*s);c.scale(1+sq*.5,1-sq);c.translate(0,-a.k.foot*s);c.rotate(rot);c.scale(s,s);c.fillStyle=c.strokeStyle=a.c;c.lineJoin=c.lineCap='round';if(a.k.j){c.lineWidth=a.k.j;c.stroke(a.k.p)}c.fill(a.k.p,'evenodd');c.restore()};
+ const at=(a,t)=>{const q=t*HZ-a.first,i=floor(q);if(q<0||i>=a.log.length)return null;const p=a.log[i],e=a.log[min(i+1,a.log.length-1)],f=q-i;return{a,z:p[4],x:lerp(p[0],e[0],f),y:lerp(p[1],e[1],f),rot:abs(e[2]-p[2])>.5?e[2]:lerp(p[2],e[2],f),b:lerp(p[3],e[3],f),sq:lerp(p[5],e[5],f)}};
+ const look=t=>acts.map(a=>at(a,min(t,END-1))).filter(Boolean);
+ return O((c,t)=>{const[b0,b1]=pal(BG,t),[far,near]=pal(WV,t);c.fillStyle=grad(c,0,H*.85,b0,b1);c.fillRect(0,0,W,H);
   /* 背景的大圓，很淡，慢慢飄 */
-  for(const g of big){c.fillStyle=mix(BA<.4?b0:b1,g.c,BA);c.beginPath();c.arc(g.x*W+N(t*.035,g.k)*90+t*.5,g.y+N(t*.03,g.k+7)*60,g.R*(small?.6:1),0,7);c.fill()}
-  const now=[];for(const a of acts){if(t<a.h[0].t||t>a.end)continue;let i=a.h.length-1;while(i>0&&t<a.h[i].t)i--;const h=a.h[i],u=a.b===undefined||i<a.h.length-1?min(.9999,(t-h.t)/h.T):(t-h.t)/h.T;
-   const near0=i>0?t-h.t:9,near1=h.z<n?h.t+h.T-t:9,sq=.17*(Math.exp(-((near0/.45)**2))+(u<1?Math.exp(-((near1/.3)**2)):0));
-   if(u>=1){const q=t-h.t-h.T;now.push([a.b,a,a.x,surf(L[a.b],a.x,t)-foot(a,a.b),a.b,0,.17*Math.exp(-((q/.45)**2))]);continue}
-   const y=h.up===null?h.y0+(h.y1-h.y0)*u*u:lerp(h.y0,h.y1,u)-4*h.up*u*(1-u);now.push([h.z,a,lerp(h.x0,h.x1,u),y,lerp(h.b0,h.b1,u),a.k.turn*sm(.08,.92,u),min(.17,sq)])}
-  const put=z=>{for(const o of now)if(o[0]===z)draw(c,...o.slice(1))};
+  for(const g of big){c.fillStyle=mix(mix(b0,b1,.5),g.c,.4);c.beginPath();c.arc(g.x*W+N(t*.035,g.k)*90+t*.5,g.y+N(t*.03,g.k+7)*60,g.R*(small?.6:1),0,7);c.fill()}
+  const now=look(t),put=z=>{for(const o of now)if(o.z===z)draw(c,o.a,o.x,o.y,o.rot,o.b,o.sq)};
   L.forEach((l,i)=>{put(i);const live=hits[i].filter(o=>t>o.t&&t<o.t+7),p=new Path2D();p.moveTo(-20,H+20);
    /* 形狀落下時，波紋輕輕凹下去再彈回來 */
    for(let x=-20;x<=W+30;x+=12){let y=surf(l,x,t);for(const o of live){const q=t-o.t;y+=o.m*.46*Math.exp(-(((x-o.x)/(o.m*2.3))**2))*sm(0,.4,q)*Math.exp(-q*.6)*cos(q*1.9)}p.lineTo(x,y)}
-   p.lineTo(W+30,H+20);p.closePath();const col=mix(far,near,l.u);c.fillStyle=grad(c,l.y-30,l.y+170,col,mix(col,'#fff6ec',.3));c.fill(p)});put(n)};
+   p.lineTo(W+30,H+20);p.closePath();const col=mix(far,near,l.u);c.fillStyle=grad(c,l.y-30,l.y+170,col,mix(col,'#fff6ec',.3));c.fill(p)});put(n)},{look:t=>look(t).map(o=>({x:o.x,y:o.y,r:o.a.s*size(o.b),rest:!!o.a.rest,kind:o.a.kind}))});
 }
 
 /* ---------- 播放 ---------- */
@@ -470,5 +499,5 @@ addEventListener('keydown',e=>{if(on&&e.key===' '&&e.target.tagName!=='BUTTON'){
 addEventListener('resize',()=>{if(scene)build()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)awake()});
 bar.hidden=true;build();requestAnimationFrame(loop);
 cards.forEach((b,i)=>setTimeout(()=>{const v=b.querySelector('canvas'),c=v.getContext('2d',{alpha:false});if(MAKE[i].n){const m=pic(`market-${MAKE[i].n}-s.webp`),f=()=>c.drawImage(m,0,0,640,400);m.complete&&m.naturalWidth?f():m.addEventListener('load',f);return}c.scale(.4,.4);MAKE[i](1600)(c,MAKE[i].th)},60+i*60));
-window.restView={at:s=>{lead=0;t=s;paint();state()},still:(i,s)=>{start(i);lead=0;hold(false);t=s;paint();state()},speed:()=>{const a=performance.now();for(let i=0;i<40;i++){t=100+i/60;paint();cx.getImageData(0,0,1,1)}return(performance.now()-a)/40}};
+window.restView={look:s=>scene.look?.(s),at:s=>{lead=0;t=s;paint();state()},still:(i,s)=>{start(i);lead=0;hold(false);t=s;paint();state()},speed:()=>{const a=performance.now();for(let i=0;i<40;i++){t=100+i/60;paint();cx.getImageData(0,0,1,1)}return(performance.now()-a)/40}};
 }
