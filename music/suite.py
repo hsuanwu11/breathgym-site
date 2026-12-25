@@ -81,7 +81,7 @@ def xingzhou():
 
 
 def wanfeng():
-    """每分鐘 68.5 拍、輕微搖擺的沙發音樂。鋼琴唱旋律，電鋼琴墊和弦，低音提琴與很輕的刷子鼓"""
+    """每分鐘 68.5 拍、輕微搖擺的沙發音樂。鋼琴唱旋律，電鋼琴墊和弦，低音提琴。Tina：鈴鐺般的銅鈸聲太尖、不搭，鼓組已全部拿掉"""
     B = 60 / 68.5
     V = {'F': (41, [57, 60, 64, 67]), 'Dm': (38, [53, 57, 60, 64]), 'Gm': (43, [58, 62, 65, 69]), 'C': (36, [58, 62, 64, 69]), 'Csus': (36, [58, 62, 65, 67]),
          'Am': (45, [55, 60, 64]), 'Bb': (46, [57, 62, 65]), 'Bbm': (46, [55, 61, 65]), 'D7': (38, [54, 60, 64])}
@@ -121,47 +121,13 @@ def wanfeng():
                 if l == 4:
                     D.append((ck(i * 4 + 2), 1.5 * B, bass + 7 if bass < 43 else bass - 5, 52 * dyn(i)))
                     D.append((ck(i * 4 + 3.67), .3 * B, bass + (12 if bass < 40 else 0), 40 * dyn(i)))
-    drums(ck, B)
     p, e, d = w.render('p', 0, M), w.render('e', 4, E), w.render('d', 32, D)
-    k = read('k')
     # 結尾弦樂長音，接到 2 分鐘
     a = ck(33 * 4)
     g = w.render('g', 49, [(ck(30 * 4) - .3, a - ck(30 * 4) + .5, n, 40) for n in (53, 57, 60)] + [(a - .3, 9, n, 62) for n in (41, 53, 57, 60, 64)])
     g = g / np.abs(g).max() * .27
-    finish([(level(p, -20, 10, 80), 3800, .3), (level(e, -25, 10, 80), 2200, .3), (level(d, -25, 10, 80), 1200, .05), (level(k, -38, 10, 80), 3500, .3), (g, 1900, .4)],
+    finish([(level(p, -20, 10, 80), 3800, .3), (level(w.lowpass(w.lowpass(e, 900), 1400), -25.5, 10, 80), 2200, .3), (level(d, -25, 10, 80), 1200, .05), (g, 1900, .4)],
            'wanfeng', '晚風', 122.5)
-
-
-def read(name):
-    import wave
-    f = wave.open(f'/tmp/{name}.wav')
-    x = np.frombuffer(f.readframes(f.getnframes()), '<i2').reshape(-1, 2).T / 32768
-    o = np.zeros((2, SR * T))
-    n = min(o.shape[1], x.shape[1])
-    o[:, :n] = x[:, :n]
-    return o
-
-
-def drums(ck, B):
-    import mido
-    mid = mido.MidiFile(ticks_per_beat=480)
-    tr = mido.MidiTrack()
-    mid.tracks.append(tr)
-    tr.append(mido.MetaMessage('set_tempo', tempo=500000))
-    tr.append(mido.Message('program_change', program=40, channel=9))
-    ev = []
-    for i in range(2, 32):
-        for b, n, v in ((0, 51, 40), (1, 44, 42), (1, 51, 46), (1.67, 51, 30), (2, 51, 40), (3, 44, 42), (3, 51, 46), (3.67, 51, 30)):
-            a = ck(i * 4 + b) + hum(.006)
-            ev += [(a, mido.Message('note_on', note=n, velocity=int(v + hum(3)), channel=9)), (a + .3, mido.Message('note_off', note=n, channel=9))]
-    last = 0
-    for a, m in sorted(ev, key=lambda z: z[0]):
-        k = max(last, round(a * 960))
-        tr.append(m.copy(time=k - last))
-        last = k
-    mid.save('/tmp/k.mid')
-    subprocess.run(['fluidsynth', '-ni', '-q', '-R', '0', '-C', '0', '-g', '.8', '-r', str(SR), '-F', '/tmp/k.wav', w.SF, '/tmp/k.mid'],
-                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 if __name__ == '__main__':
