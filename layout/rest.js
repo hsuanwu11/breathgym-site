@@ -205,8 +205,8 @@ function sea(W){
   /* 城市燈光一盞一盞亮起，倒映在水面上 */
   for(const q of lit){const a=sm(q.t0,q.t0+3.5,t)*(.86+.14*N(t*q.v,q.k));if(a<=.01)continue;const z=15*q.s;c.globalAlpha=a;c.drawImage(lamp[q.c],q.x-z/2,q.y-z/2,z,z);if(q.k%2){c.fillStyle=['#ffeeb5','#ffffff','#ffd5e2'][q.c];const l=(18+q.k%7*7)*q.s;for(let i=0;i<4;i++){c.globalAlpha=a*(.34-.07*i)*(.75+.25*N(t*.8+i*3,q.k));c.beginPath();c.ellipse(q.x+N(t*.6+i,q.k)*2.5,HZ+6+l*(i+.4)*.55,2.4+i*1.3,1.2,0,0,7);c.fill()}}}c.globalAlpha=1;
   /* 小魚群：偶爾在帆船前方、靠近岸邊的水面輕輕躍起；次數少、間隔不相等 */
-  for(const[t0,fx,fy,d,n]of[[13,.3,775,1,5],[27.5,.5,815,-1,4],[47,.3,795,1,6],[60,.9,770,-1,5],[77.5,.36,820,1,5],[99,.9,790,-1,6]])for(let i=0;i<n;i++){
-   const a=t0+i*.42+rough(i,t0)*.16,u=(t-a)/1.7,z=(1.15+.2*rough(i,t0+1))*(fy/790),R=118*z,x0=fx*W+d*i*52+rough(i,t0+2)*16,y0=fy+rough(i,t0+3)*24;if(u<0||u>2.4)continue;
+  for(const[t0,fx,fy,d,n]of[[27.5,.5,815,-1,4],[47,.3,795,1,6],[60,.9,770,-1,5],[77.5,.36,820,1,5],[99,.9,790,-1,6]])for(let i=0;i<n;i++){
+   const a=t0+i*.42+rough(i,t0)*.16,u=(t-a)/1.7,y0=fy+rough(i,t0+3)*24,z=lerp(.62,.96,sm(740,835,y0))*(1+.12*rough(i,t0+1)),R=118*z,x0=fx*W+d*i*46+rough(i,t0+2)*16;if(u<0||u>2.4)continue;
    /* 入水、出水的小漣漪 */
    for(const[s,X]of[[u,x0],[u-.94,x0+d*R]])if(s>0&&s<1.3){c.globalAlpha=.55*sm(1.3,.1,s);c.strokeStyle='#ffffff';c.lineWidth=1.8;c.beginPath();c.ellipse(X,y0,(6+26*s)*z,(1.6+5.5*s)*z,0,0,7);c.stroke()}
    if(u<1){const X=x0+d*R*u,Y=y0-4*40*z*u*(1-u),an=Math.atan2(-4*40*z*(1-2*u),d*R),l=15*z;c.save();c.beginPath();c.rect(X-60,0,120,y0+1);c.clip();c.globalAlpha=1;c.translate(X,Y);c.rotate(an);if(d<0)c.scale(1,-1);
