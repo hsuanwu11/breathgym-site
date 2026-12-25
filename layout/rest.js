@@ -410,9 +410,9 @@ function shapes(W){
  /* 先把整段動作算好：每一跳的時間都不同；兩個形狀碰到就互相彈開，不會重疊 */
  const foot=a=>a.k.foot*a.s*size(a.bs),R=a=>a.s*size(a.bs)*1.02+1,floorY=(a,x,t)=>a.b>=n?H+400:surf(L[a.b],x,t)-a.k.foot*a.s*size(a.b);
  const turn=(a,t,T,goal)=>{a.r0=a.rot;a.r1=goal;a.s0=a.bs;a.h0=t;a.hT=T};
- const leap=(a,t,T,x1)=>{if(t<18)T=min(T,5.7);/* 開頭有文字，跳低一點不要遮到 */const y1=floorY(a,x1,t+T);a.vx=(x1-a.x)/T;a.vy=(min(y1,H+260)-a.y-.5*g*T*T)/T;turn(a,t,T,a.flat+=a.k.turn)};
+ const leap=(a,t,T,x1)=>{if(t<31)T=min(T,5.7);/* 開頭有文字，跳低一點不要遮到 */const y1=floorY(a,x1,t+T);a.vx=(x1-a.x)/T;a.vy=(min(y1,H+260)-a.y-.5*g*T*T)/T;turn(a,t,T,a.flat+=a.k.turn)};
  /* 偶爾朝另一個在空中的形狀跳過去，中途輕輕碰一下（兩者受同樣的重力，所以相對路線是直線） */
- const aim=(a,t)=>{if(t<17||t>104||t-(meet.at(-1)??-9)<13||a.b>=n)return false;for(const o of acts){if(o===a||!o.on||o.rest||o.end<1e9||o.kind==='stay')continue;const left=o.h0+o.hT-t;
+ const aim=(a,t)=>{if(t<31||t>104||t-(meet.at(-1)??-9)<13||a.b>=n)return false;for(const o of acts){if(o===a||!o.on||o.rest||o.end<1e9||o.kind==='stay')continue;const left=o.h0+o.hT-t;
    for(let q=1.6;q<left-.5;q+=.4){const vx=o.vx+(o.x-a.x)/q,vy=o.vy+(o.y+(r()-.5)*30-a.y)/q,mx=a.x+vx*q,my=a.y+vy*q+.5*g*q*q;if(abs(vx)>62||vy>-125||vy<-235||mx<W*.12||mx>W*.88||my>H*.62||my<130)continue;
     a.vx=vx;a.vy=vy;a.flat+=a.k.turn;replan(a,t);return true}}return false};
  const land=(a,t)=>{a.last=t;if(a.b<n)hits[a.b].push({t,x:a.x,m:a.s});a.rot=a.flat;a.bs=a.b;
@@ -425,7 +425,7 @@ function shapes(W){
  for(let f=floor(-26*HZ);f<END*HZ;f++){for(let z=0;z<2;z++){const t=(f+z/2)/HZ,d=.5/HZ;
    for(const a of acts){if(t<a.t||a.end<1e9)continue;
     /* 從上面落下來的，等下面有形狀剛跳起來時才落下，在空中輕輕碰到再彈開 */
-    let o=null;if(!a.on&&a.kind==='drop'&&t>17){o=acts.find(o=>o.on&&!o.rest&&o.end>1e8&&o.kind==='walk'&&t-o.h0<.5&&o.hT>5.6&&o.x>W*.14&&o.x<W*.74);if(!o&&t<a.t+16)continue}
+    let o=null;if(!a.on&&a.kind==='drop'&&t>17){if(t<30.5)continue;/* 等兩句文字都消失 */o=acts.find(o=>o.on&&!o.rest&&o.end>1e8&&o.kind==='walk'&&t-o.h0<.5&&o.hT>5.6&&o.x>W*.14&&o.x<W*.74);if(!o&&t<a.t+16)continue}
     if(!a.on){a.on=1;if(o)a.x=o.x+(r()<.5?-1:1)*(16+r()*26);a.rot=a.flat=0;a.bs=a.b;a.first=f+1;a.last=-99;if(a.kind==='walk'){a.y=floorY(a,a.x,t);land(a,t)}else{a.y=-140;const T=Math.sqrt(2*(floorY(a,a.x+30,t+5)+140)/g);a.vx=o?o.vx:30/T;turn(a,t,T,0);if(o)replan(a,t)}}
     if(a.rest){a.y=floorY(a,a.x,t);continue}
     a.x+=a.vx*d;a.vy+=g*d;a.y+=a.vy*d;const u=min(1,(t-a.h0)/a.hT);a.rot=lerp(a.r0,a.r1,sm(.05,.95,u));a.bs=lerp(a.s0,min(a.b,n-1),u);
@@ -435,11 +435,11 @@ function shapes(W){
    for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j],dx=b.x-a.x,dy=b.y-a.y,q=Math.hypot(dx,dy)||1,m=R(a)+R(b)-q;if(m<=0)continue;
     const X=dx/q,Y=dy/q,wa=a.rest?0:1/a.s**2,wb=b.rest?0:1/b.s**2,w=wa+wb;if(!w)continue;a.x-=X*m*wa/w;a.y-=Y*m*wa/w;b.x+=X*m*wb/w;b.y+=Y*m*wb/w;
     const v=(b.vx-a.vx)*X+(b.vy-a.vy)*Y;if(v<0){if(t-(meet.at(-1)??-9)>.5)meet.push(t);const J=-1.9*min(v,-34)/w;a.vx-=J*wa*X;a.vy-=J*wa*Y;b.vx+=J*wb*X;b.vy+=J*wb*Y;
-     for(const o of[a,b])if(!o.rest){const top=t<18?430:90;o.vy=max(o.vy,-Math.sqrt(max(0,2*g*(o.y-top))));o.vx=max(-90,min(90,o.vx));replan(o,t)}}}}
+     for(const o of[a,b])if(!o.rest){const top=t<31?430:90;o.vy=max(o.vy,-Math.sqrt(max(0,2*g*(o.y-top))));o.vx=max(-90,min(90,o.vx));replan(o,t)}}}}
   const t=(f+1)/HZ;for(const a of acts)if(a.on&&a.end>1e8){const e0=(t-a.last)/.45,e1=a.rest?9:(a.h0+a.hT-t)/.3;a.log.push([a.x,a.y,a.rot,a.bs,a.b>=n?n:a.b,a.b<n||e0<3?.17*min(1,Math.exp(-e0*e0)+(a.b<n?Math.exp(-e1*e1):0)):0])}}
  /* 好的走法：中間輕輕相碰 2–4 次，開頭有文字時不碰，結束前只剩停下來的 */
   const m=meet.filter(t=>t>0&&t<120),late=acts.some(a=>!a.rest&&a.on&&(a.end/HZ>118));
-  return{acts,hits,bad:abs(m.length-3)*(m.length<2||m.length>4?3:0)+(m.some(t=>t<17)?4:0)+(late?5:0)+(m.length>1&&m.at(-1)-m[0]<20?2:0)}};
+  return{acts,hits,bad:abs(m.length-3)*(m.length<2||m.length>4?3:0)+(m.some(t=>t<22)?4:0)+(late?5:0)+(m.length>1&&m.at(-1)-m[0]<20?2:0)}};
  let best=null;for(let k=0;k<14&&!(best&&best.bad===0);k++){const q=plan(2207+k*7);if(!best||q.bad<best.bad)best=q}
  const{acts,hits}=best;
  const big=[...Array(4)].map((_,i)=>({x:[.16,.52,.86,.7][i],y:[300,190,330,560][i],R:[190,120,230,90][i],k:i*31,c:'#ffffff'}));
@@ -459,7 +459,7 @@ function shapes(W){
 /* ---------- 播放 ---------- */
 const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),PIANO='weiguang-piano.mp3',CHINA='chunshui.mp3',O=Object.assign,MK=(n,song,z)=>O(market(`market-${n}.webp`,z),{n,song,pale:1}),
 /* song 音樂、th 縮圖的時間、pale 淺底深字；S 場景時間總長、d 實際秒數（只有合輯不跟著 90 秒／2 分鐘切換；比 2 分鐘版快 20%） */
-MAKE=[O(W=>ranges(W,0),{song:'beijixing.mp3',th:32}),O(W=>ranges(W,1),{song:'xingguang.mp3',th:32}),O(W=>ranges(W,2),{song:PIANO,th:32}),O(W=>ranges(W,0,3),{song:'xinghai.mp3',th:49,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(shapes,{song:'tiaotiao.mp3',th:36,pale:1}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,'bianhe.mp3',1.25),MK(3,'guizhou.mp3',1.25),MK('c','xingzhou.mp3'),O(meadow,{song:PIANO,th:112}),O(forest,{song:'nuanyang.mp3',th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
+MAKE=[O(W=>ranges(W,0),{song:'beijixing.mp3',th:32}),O(W=>ranges(W,1),{song:'xingguang.mp3',th:32}),O(W=>ranges(W,2),{song:PIANO,th:32}),O(W=>ranges(W,0,3),{song:'xinghai.mp3',th:49,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(shapes,{song:'tiaotiao.mp3',th:36,pale:1}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,'bianhe.mp3',1.25),MK(3,'guizhou.mp3',1.25),MK('c','xingzhou.mp3'),O(meadow,{song:PIANO,th:112}),O(forest,{song:'nuanyang.mp3',pale:1,th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
 const seek=$('seek');let drag=false;
 /* 播放長度：場景一律以 0–120 的「場景時間」t 繪製；90 秒就是走快一點，內容不變 */
 let dur=90;try{dur=localStorage.getItem('restLen')==='120'?120:90}catch{}
@@ -474,14 +474,14 @@ const ready=()=>{const n=MAKE[now].n;if(!n)return true;const m=pic(`market-${n}.
 const paint=()=>{cx.setTransform(scale,0,0,scale,0,0);cx.globalAlpha=1;scene(cx,t)};
 const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
 const show=()=>{body.classList.remove('idle');clearTimeout(timer);if(on&&(run||cue)&&t<end())timer=setTimeout(()=>body.classList.add('idle'),2600)};
-const state=()=>{const s=max(0,Math.ceil((end()-t)/rate())),x=floor(s/60)+':'+String(s%60).padStart(2,'0');if($('left').textContent!==x)$('left').textContent=x;if(!drag)seek.value=min(end(),t);seek.style.setProperty('--at',min(100,t/end()*100)+'%');body.classList.toggle('lead',on&&(cue||lead>0));$('hello').classList.toggle('on',on&&!lead&&t>1.5*rate()&&t<10*rate());$('bye').classList.toggle('on',on&&t>=end())};
+const state=()=>{const s=max(0,Math.ceil((end()-t)/rate())),x=floor(s/60)+':'+String(s%60).padStart(2,'0');if($('left').textContent!==x)$('left').textContent=x;if(!drag)seek.value=min(end(),t);seek.style.setProperty('--at',min(100,t/end()*100)+'%');body.classList.toggle('lead',on&&(cue||lead>0));$('hello').classList.toggle('on',on&&!lead&&t>1.5*rate()&&t<10*rate());$('also').classList.toggle('on',on&&!lead&&t>12.8*rate()&&t<20.5*rate());$('bye').classList.toggle('on',on&&t>=end())};
 /* 音樂：檔名寫在 MAKE 的 song。跟著畫面的時間走，暫停、拖拉都同步；作曲程式在 music/；bianhe〈汴河春水〉、guizhou〈歸舟〉、beijixing〈尋找北極星〉、xingguang〈一湖星光〉是 Tina 提供的檔案，沒有作曲程式 */
 const AUDIO='rest-audio/',cut=m=>dur===90&&!m.d?m.song.replace('.mp3','-90.mp3'):m.song,song=new Audio();song.preload='auto';let want=true,playing='';
 /* 先整首載入，拖拉時才跳得準 */
 const READY={};const load=async()=>{const d=dur;for(const f of new Set([...MAKE].sort((a,b)=>!!a.d-!!b.d).map(cut))){if(d!==dur)return;if(!READY[f])try{const r=await fetch(AUDIO+f);if(r.ok)READY[f]=URL.createObjectURL(await r.blob())}catch{}}};
 const lens=[...document.querySelectorAll('.len button')],setLen=v=>{dur=v;lens.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===v));try{localStorage.setItem('restLen',v)}catch{}load()};
 lens.forEach(b=>b.addEventListener('click',()=>setLen(+b.dataset.s)));setLen(dur);
-const sound=()=>{const f=cut(MAKE[now]),at=t/rate();$('music').hidden=!on||!f;const[a,b]=$('music').children;a.hidden=!want;b.hidden=want;
+const sound=()=>{const f=cut(MAKE[now]),at=t/rate();$('music').hidden=!on||!f;const[a,b]=$('music').children;a.hidden=!want;b.hidden=want;$('tune').textContent=want&&f?'聽聽音樂':'休息';/* 第二句文字：音樂關掉時不請學員聽音樂 */
  if(!f||!on||!run||lead||drag||!want||at>secs()+6){song.pause();return}
  const src=READY[f]||AUDIO+f;if(playing!==src){playing=src;song.src=src}if(abs(song.currentTime-at)>.3)song.currentTime=at;song.play().catch(()=>{})};
 $('music').addEventListener('click',()=>{want=!want;sound();document.activeElement?.blur()});
