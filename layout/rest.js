@@ -166,6 +166,8 @@ function forest(W){
  const end3=herd[2].go.at(-1);end3[2]=herd[0].go.at(-1)[2]+140;
  const off=(x,y,m)=>abs(x-mid(y))>half(y)*m+30;
  const shrubs=[...Array(small?10:26)].map(()=>{const y=628+r()**1.6*110;return{x:r()*W,y,s:(60+(y-610)*.75)*(.8+r()*.4),im:puff[floor(r()*3)]}}).filter(b=>off(b.x,b.y,1.4)&&off(b.x-b.s*.9,b.y,1)&&off(b.x+b.s*.9,b.y,1)).sort((a,b)=>a.y-b.y);
+ /* 溪的源頭藏在灌木叢裡，鹿從後面走過才不會像踩在水上（Tina 2026-12-25） */
+ const src=mid(Y0+20);shrubs.push({x:src+2,y:619,s:64,im:puff[1]},{x:src-68,y:629,s:72,im:puff[0]},{x:src+72,y:631,s:76,im:puff[2]},{x:src-140,y:622,s:52,im:puff[1]},{x:src+146,y:624,s:54,im:puff[0]});shrubs.sort((a,b)=>a.y-b.y);
  const grow=[],m=small?16:44;for(let i=0;i<m;i++){const y=lerp(860,1015,r()**.7),x=r()*W,z=.45+(y-860)/155*.75;if(off(x,min(y,H),1.02))grow.push({f:clover,x,y,h:(46+r()*70)*z,r:(30+r()*16)*z,l:(r()-.5)*.35,k:floor(r()*3),t0:2+(i*17%m)/m*92})}
  const caps=[['#f3b9c9','#df8fa8'],['#f8dfe4','#ecb6c5'],['#c9d3f3','#9fb0e2']];
  (small?[[.1,985,120],[.22,1000,76],[.9,975,100]]:[[.07,962,128],[.115,985,84],[.045,992,64],[.245,905,62],[.27,915,42],[.9,975,136],[.945,990,88],[.862,994,66],[.79,900,46]]).forEach(([x,y,s],i,a)=>grow.push({f:shroom,x:x*W,y,s:s*.7,l:(r()-.5)*.22,c:caps[i%3],t0:5+(i*4%a.length)*(74/a.length)}));
