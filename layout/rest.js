@@ -390,7 +390,7 @@ const market=file=>W=>{const im=pic(file);let seen=null;
 /* ---------- 形狀漫步：下方是矮矮的波紋，圓形和其他形狀在上面慢慢彈跳（Tina 2026-12-25：不要像星空的顏色、不用具體）。
    有的從左跳到右，有的從上一層一層跳下來。每一跳的高度、時間都不同，好幾個同時在動，不會形成呼吸的節拍 ---------- */
 function shapes(W){
- const r=rng(2207),n=4,small=W<800,G=6.7,/* 低彩度的燕麥、鼠尾草綠、霧藍、灰玫瑰 */COL=['#d3a092','#9fb594','#dcc394','#9bb3c5','#b5a2b8','#c9b7a0'],BG=[[0,'#f6f2e9','#e6e6d8'],[44,'#eff2ea','#d6e1d6'],[80,'#eaf2f7','#d0e2ef'],[101,'#f3eff7','#e0daee'],[120,'#fbf3ea','#f4e2d6']],WV=[[0,'#ccd2bb','#83978a'],[44,'#b9cbbb','#6f8d8b'],[80,'#b1cbdd','#6b92b0'],[101,'#cbbfdc','#8788b2'],[120,'#e9cdba','#a58fae']];
+ const r=rng(2207),n=4,small=W<800,G=6.7,/* 馬卡龍色：輕快、明亮、可愛（Tina 2026-12-25） */COL=['#ff9fb4','#7fd8bf','#ffd466','#86c5f4','#bd9df0','#ffb185'],BG=[[0,'#fffaf6','#ffe6ec'],[23,'#fffdf3','#fff1cf'],[44,'#f8fdf6','#dcf6ea'],[80,'#f5fbff','#d9eefd'],[101,'#fcf6ff','#ece1fd'],[120,'#fffbf1','#ffead6']],WV=[[0,'#ffd3dc','#c9aef0'],[44,'#ffe9ae','#8edccb'],[80,'#ffcfdc','#92c8f6'],[101,'#c4efe2','#bfa5f1'],[120,'#ffe0ae','#cfaaf0']];
  const L=[...Array(n)].map((_,i)=>{const u=i/(n-1);return{u,y:lerp(715,915,u),a:lerp(15,27,u),k:2*PI/(lerp(620,1050,u)*(.92+r()*.16)),v:lerp(9,22,u),q:r()*9,q2:r()*9,s:i*17}});
  const surf=(l,x,t)=>l.y+N(t*.06,l.s+5)*7-l.a*(1+.3*N(t*.045,l.s))*(sin((x-t*l.v)*l.k+l.q+N(x*.0011-t*.02,l.s+9)*.8)*.75+sin((x-t*l.v*1.45)*l.k*1.83+l.q2)*.28);
  /* 形狀：foot 底部離中心多遠、turn 每一跳轉幾度剛好又站平 */
@@ -399,7 +399,7 @@ function shapes(W){
  const make=(t,s)=>{const i=no++,a={k:K[[0,1,0,2,4,0,3,6,5,0,1,2][i%12]],c:COL[(i*5+floor(i/6))%6],s,h:[],end:1e9};a.t=t;acts.push(a);return a};
  const foot=(a,b)=>a.k.foot*a.s*size(b);
  /* 一跳：從 (x0, 第 b0 層) 到 (x1, 第 b1 層)，T 秒；高度跟時間的平方成正比，像慢動作的重力 */
- const hop=(a,T,x0,b0,x1,b1)=>{const e=a.t+T,y0=b0<0?-140:surf(L[b0],x0,a.t)-foot(a,b0),y1=b1>=n?H+170:surf(L[b1],x1,e)-foot(a,b1);a.h.push({t:a.t,T,x0,x1,y0,y1,b0:max(0,b0),b1:min(n-1,b1),z:b1,up:b0<0?null:G*T*T});if(b1<n)hits[b1].push({t:e,x:x1,m:a.s});a.t=e;return x1};
+ const hop=(a,T,x0,b0,x1,b1)=>{if(a.t<18&&b0>=0)T=min(T,5.7);/* 開頭有文字，跳低一點不要遮到 */const e=a.t+T,y0=b0<0?-140:surf(L[b0],x0,a.t)-foot(a,b0),y1=b1>=n?H+170:surf(L[b1],x1,e)-foot(a,b1);a.h.push({t:a.t,T,x0,x1,y0,y1,b0:max(0,b0),b1:min(n-1,b1),z:b1,up:b0<0?null:G*T*T});if(b1<n)hits[b1].push({t:e,x:x1,m:a.s});a.t=e;return x1};
  const dx=()=>(small?90:170)+r()*(small?60:150);
  for(const[t0,b,s,x0]of[[-26,1,76],[9,3,84],[46,2,72]]){const a=make(t0,s);let x=-150;while(x<W+150)x=hop(a,5.4+r()*3.4,x,b,x+dx(),b);a.end=a.t}
  for(const[t0,u,s]of[[-5,.62,66],[24,.3,78],[58,.72,64]]){const a=make(t0,s);let x=hop(a,5.2,W*u-30,-1,W*u,0);for(let b=0;b<n;b++)x=hop(a,5.6+r()*3,x,b,x+(r()-.35)*dx(),b+1);a.end=a.t}
@@ -411,13 +411,13 @@ function shapes(W){
   /* 背景的大圓，很淡，慢慢飄 */
   for(const g of big){c.fillStyle=mix(b0,g.c,.13);c.beginPath();c.arc(g.x*W+N(t*.035,g.k)*90+t*.5,g.y+N(t*.03,g.k+7)*60,g.R*(small?.6:1),0,7);c.fill()}
   const now=[];for(const a of acts){if(t<a.h[0].t||t>a.end)continue;let i=a.h.length-1;while(i>0&&t<a.h[i].t)i--;const h=a.h[i],u=(t-h.t)/h.T;
-   const near0=i>0?t-h.t:9,near1=h.z<n?h.t+h.T-t:9,sq=.1*(Math.exp(-((near0/.45)**2))+(u<1?Math.exp(-((near1/.3)**2)):0));
-   if(u>=1){const q=t-h.t-h.T;now.push([a.b,a,a.x,surf(L[a.b],a.x,t)-foot(a,a.b),a.b,0,.1*Math.exp(-((q/.45)**2))]);continue}
-   const y=h.up===null?h.y0+(h.y1-h.y0)*u*u:lerp(h.y0,h.y1,u)-4*h.up*u*(1-u);now.push([h.z,a,lerp(h.x0,h.x1,u),y,lerp(h.b0,h.b1,u),a.k.turn*sm(.08,.92,u),min(.13,sq)])}
+   const near0=i>0?t-h.t:9,near1=h.z<n?h.t+h.T-t:9,sq=.17*(Math.exp(-((near0/.45)**2))+(u<1?Math.exp(-((near1/.3)**2)):0));
+   if(u>=1){const q=t-h.t-h.T;now.push([a.b,a,a.x,surf(L[a.b],a.x,t)-foot(a,a.b),a.b,0,.17*Math.exp(-((q/.45)**2))]);continue}
+   const y=h.up===null?h.y0+(h.y1-h.y0)*u*u:lerp(h.y0,h.y1,u)-4*h.up*u*(1-u);now.push([h.z,a,lerp(h.x0,h.x1,u),y,lerp(h.b0,h.b1,u),a.k.turn*sm(.08,.92,u),min(.17,sq)])}
   const put=z=>{for(const o of now)if(o[0]===z)draw(c,...o.slice(1))};
   L.forEach((l,i)=>{put(i);const live=hits[i].filter(o=>t>o.t&&t<o.t+7),p=new Path2D();p.moveTo(-20,H+20);
    /* 形狀落下時，波紋輕輕凹下去再彈回來 */
-   for(let x=-20;x<=W+30;x+=12){let y=surf(l,x,t);for(const o of live){const q=t-o.t;y+=o.m*.26*Math.exp(-(((x-o.x)/(o.m*2.3))**2))*sm(0,.5,q)*Math.exp(-q*.65)*cos(q*1.45)}p.lineTo(x,y)}
+   for(let x=-20;x<=W+30;x+=12){let y=surf(l,x,t);for(const o of live){const q=t-o.t;y+=o.m*.46*Math.exp(-(((x-o.x)/(o.m*2.3))**2))*sm(0,.4,q)*Math.exp(-q*.6)*cos(q*1.9)}p.lineTo(x,y)}
    p.lineTo(W+30,H+20);p.closePath();const col=mix(far,near,l.u);c.fillStyle=grad(c,l.y-30,l.y+170,col,mix(col,'#fff6ec',.3));c.fill(p)});put(n)};
 }
 
