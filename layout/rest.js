@@ -385,10 +385,33 @@ const market=file=>W=>{const im=pic(file);let seen=null;
   const e=lerp(1.02,-.5,sm(-10,9,t-max(0,seen)))*W;if(e>-W*.45){const g=c.createLinearGradient(e,0,e+W*.42,0);g.addColorStop(0,'rgba(236,230,211,1)');g.addColorStop(.45,'rgba(236,230,211,.72)');g.addColorStop(1,'rgba(236,230,211,0)');c.fillStyle=g;c.fillRect(0,0,max(0,e+W*.42),H)}
  }};
 
+/* ---------- 層層海浪：和首頁、遠山同一種波紋，但每一層都像海浪緩緩翻動（Tina 2026-12-25）。
+   每層的速度、波長都不同，起伏大小用雜訊慢慢變，浪峰經過同一點的間隔不固定，不會形成呼吸的節拍 ---------- */
+function swell(W){
+ const r=rng(918),n=7,SC=[[0,'#0c4152','#2f7f8f','#5fa9b2'],[38,'#1d6a7c','#58a5b0','#9ccfd0'],[80,'#3f98a0','#8fcfca','#dcf1e2'],[120,'#7cc3cc','#c4e8e2','#fbf6e2']],LC=[[0,'#2a7787','#04222d'],[38,'#5ba4b1','#073341'],[80,'#83c6c3','#0b4c57'],[120,'#a9dad6','#176a74']];
+ const L=[...Array(n)].map((_,i)=>{const u=i/(n-1);return{u,y:lerp(395,920,u**1.1),a:lerp(24,60,u),k:2*PI/(lerp(560,1250,u)*(.92+r()*.16)),v:lerp(20,58,u)*(.9+r()*.2),q:r()*9,q2:r()*9,s:i*17}});
+ const veil=spr(512,128,c=>{c.scale(256,64);c.translate(1,1);const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(235,250,248,.9)');g.addColorStop(.5,'rgba(235,250,248,.36)');g.addColorStop(1,'rgba(235,250,248,0)');c.fillStyle=g;c.fillRect(-1,-1,2,2)});
+ const mist=[...Array(12)].map((_,i)=>({i:i%n,x:r(),w:700+r()*700,h:36+r()*40,v:14+r()*22,a:.1+r()*.12,k:i*7}));
+ return(c,t)=>{const[s0,s1,s2]=pal(SC,t),[far,near]=pal(LC,t),roll=lerp(.5,1,sm(0,34,t))*lerp(1,.6,sm(94,120,t))*1.12;
+  c.fillStyle=grad(c,0,540,s0,s1,s2);c.fillRect(0,0,W,H);
+  glow(c,W*lerp(.2,.78,t/LEN),450,640,'#fffbe6',lerp(.12,.72,sm(18,112,t)));
+  L.forEach((l,i)=>{const amp=l.a*roll*(1+.32*N(t*.045,l.s)),X=t*l.v,heave=N(t*.06,l.s+5)*12*(.4+l.u),
+    /* 浪峰稍尖、浪谷寬 */
+    Y=x=>{const w=N(x*.0011-t*.02,l.s+9)*.9;return l.y+heave-amp*((Math.exp(.75*sin((x-X)*l.k+l.q+w))-1.15)*.78+sin((x-X*1.45)*l.k*1.83+l.q2)*.27)};
+   const e=new Path2D();for(let x=-20;x<=W+34;x+=14)x===-20?e.moveTo(x,Y(x)):e.lineTo(x,Y(x));
+   const p=new Path2D(e);p.lineTo(W+34,H+90);p.lineTo(-20,H+90);p.closePath();
+   const col=mix(far,near,l.u**.9);c.fillStyle=grad(c,l.y-amp*1.2,l.y+lerp(105,230,l.u),col,mix(col,'#d3f0ec',lerp(.42,.2,l.u)));c.fill(p);
+   for(const m of mist)if(m.i===i){const w=m.w,x=((m.x*(W+w)+t*m.v)%(W+w)+W+w)%(W+w)-w;c.globalAlpha=m.a*(.8+.2*N(t*.12,m.k));c.drawImage(veil,x,l.y+heave+34-m.h,w,m.h*2.6)}c.globalAlpha=1;
+   /* 光沿著浪峰走，每一層時間不同 */
+   c.lineCap='round';for(const at of[i*6.1-8,34+((i*5)%n)*7.3,74+((i*3)%n)*4.1]){const q=(t-at)/29;if(q<=0||q>=1)continue;const m=lerp(-.25,1.25,q)*W,g=c.createLinearGradient(m-W*.26,0,m+W*.26,0),a=.85*sm(0,.12,q)*sm(1,.88,q);g.addColorStop(0,'rgba(226,252,244,0)');g.addColorStop(.5,`rgba(238,255,248,${a})`);g.addColorStop(1,'rgba(226,252,244,0)');c.strokeStyle=g;c.lineWidth=1.6+l.u*2.2;c.stroke(e)}
+  });
+ };
+}
+
 /* ---------- 播放 ---------- */
 const $=i=>document.getElementById(i),view=$('view'),cx=view.getContext('2d',{alpha:false}),body=document.body,bar=$('bar'),pick=$('pick'),PIANO='weiguang-piano.mp3',CHINA='chunshui.mp3',O=Object.assign,MK=(n,song)=>O(market(`market-${n}.webp`),{n,song,pale:1}),
 /* song 音樂、th 縮圖的時間、pale 淺底深字；S 場景時間總長、d 實際秒數（只有合輯不跟著 90 秒／2 分鐘切換；比 2 分鐘版快 20%） */
-MAKE=[O(W=>ranges(W,0),{song:'beijixing.mp3',th:19}),O(W=>ranges(W,1),{song:PIANO,th:19}),O(W=>ranges(W,2),{song:PIANO,th:19}),O(W=>ranges(W,0,3),{song:'weiguang-long.mp3',th:43,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,'bianhe.mp3'),MK(3,'guizhou.mp3'),MK(9,'moxiang.mp3'),MK(10,'xingzhou.mp3'),O(meadow,{song:PIANO,th:112}),O(forest,{song:'nuanyang.mp3',th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
+MAKE=[O(W=>ranges(W,0),{song:'beijixing.mp3',th:19}),O(W=>ranges(W,1),{song:PIANO,th:19}),O(W=>ranges(W,2),{song:PIANO,th:19}),O(W=>ranges(W,0,3),{song:'weiguang-long.mp3',th:43,S:GAP*2+120,d:(GAP*2+120)/1.2}),O(swell,{song:'wanfeng.mp3',th:58}),O(scroll,{song:CHINA,th:46,pale:1}),MK(1,'bianhe.mp3'),MK(3,'guizhou.mp3'),MK(9,'moxiang.mp3'),MK(10,'xingzhou.mp3'),O(meadow,{song:PIANO,th:112}),O(forest,{song:'nuanyang.mp3',th:112}),O(sea,{song:'wanfeng.mp3',th:104})],cards=[...pick.querySelectorAll('.cards button')];
 const seek=$('seek');let drag=false;
 /* 播放長度：場景一律以 0–120 的「場景時間」t 繪製；90 秒就是走快一點，內容不變 */
 let dur=90;try{dur=localStorage.getItem('restLen')==='120'?120:90}catch{}
