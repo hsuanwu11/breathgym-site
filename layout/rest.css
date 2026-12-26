@@ -64,6 +64,6 @@ html,body.rest{height:100%;overflow:hidden;background:#cfe6ea}
 /* 密碼畫面 */
 .gate{position:relative;z-index:3;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;color:#0f3842;font-size:18px}
 .gate[hidden],.gate p[hidden]{display:none}.gate h1{margin:0 0 6px;font-size:30px;letter-spacing:.14em}
-.gate input{width:220px;height:56px;border:2px solid #1f6b5c;border-radius:16px;background:#fff;color:#0f3842;font:600 24px/1 var(--sans);letter-spacing:.3em;text-align:center}
+.gate input{-webkit-text-security:disc;width:220px;height:56px;border:2px solid #1f6b5c;border-radius:16px;background:#fff;color:#0f3842;font:600 24px/1 var(--sans);letter-spacing:.3em;text-align:center}
 .gate button{width:220px;height:56px;border:0;border-radius:16px;background:#1f6b5c;color:#fff;font:600 19px/1 var(--sans);cursor:pointer}
 .gate p{margin:0;color:#a3302a;font-weight:600}.gate a{margin-top:10px;padding:10px;color:inherit;font-size:17px;text-underline-offset:6px}
